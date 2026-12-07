@@ -13,6 +13,7 @@ import { Guardados } from '@/features/guardados/Guardados'
 import { Casa } from '@/features/casa/Casa'
 import { Nos } from '@/features/nos/Nos'
 import { Definicoes } from '@/features/definicoes/Definicoes'
+import { Demo } from '@/features/demo/Demo'
 
 export const router = createBrowserRouter([
   { path: '/entrar', element: <Entrar /> },
@@ -31,6 +32,8 @@ export const router = createBrowserRouter([
       { path: 'casa', element: <Casa /> },
       { path: 'nos', element: <Nos /> },
       { path: 'definicoes', element: <Definicoes /> },
+      // Demonstração com dados fictícios durante o sprint; sai no Dia 7.
+      { path: 'demo', element: <Demo /> },
       { path: '*', element: <Hoje /> },
     ],
   },

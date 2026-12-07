@@ -11,6 +11,11 @@ describe('mensagemErro', () => {
     ).toBe('Este email não tem acesso ao Cá por Casa.')
     expect(mensagemErro({ code: 'email_not_confirmed' })).toContain('confirmar o email')
     expect(mensagemErro({ code: 'weak_password' })).toContain('8 caracteres')
-    expect(mensagemErro('qualquer coisa')).toBe('Não foi possível entrar. Tenta outra vez.')
+    expect(mensagemErro('qualquer coisa')).toBe(
+      'Não foi possível entrar. Tenta outra vez. (qualquer coisa)',
+    )
+    expect(mensagemErro({ code: 'unexpected_failure', status: 500 })).toBe(
+      'Não foi possível entrar. Tenta outra vez. (unexpected_failure)',
+    )
   })
 })

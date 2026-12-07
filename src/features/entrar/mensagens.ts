@@ -17,5 +17,9 @@ export function mensagemErro(
     return 'A palavra-passe tem de ter pelo menos 8 caracteres.'
   if (/rate|too many/i.test(texto))
     return 'Demasiadas tentativas. Espera um minuto e tenta outra vez.'
-  return 'Não foi possível entrar. Tenta outra vez.'
+  const detalhe =
+    typeof erro === 'string' ? erro : (erro.code ?? erro.message ?? String(erro.status ?? ''))
+  return detalhe
+    ? `Não foi possível entrar. Tenta outra vez. (${detalhe})`
+    : 'Não foi possível entrar. Tenta outra vez.'
 }

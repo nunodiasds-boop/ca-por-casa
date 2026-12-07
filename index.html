@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-PT" data-tema="salvia">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#F4F6F1" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Cá por Casa" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="description" content="A casa e a família, num só sítio." />
+    <title>Cá por Casa</title>
+    <script>
+      // Aplica o tema guardado antes da primeira pintura (evita o "flash" de cor).
+      try {
+        var e = JSON.parse(localStorage.getItem('cpc-tema') || '{}').state || {}
+        var escuro =
+          e.modo === 'escuro' ||
+          ((e.modo || 'auto') === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.tema = escuro ? 'noite' : e.tema || 'salvia'
+      } catch (_) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

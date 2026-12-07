@@ -11,14 +11,27 @@ fora do repositório: `02-especificacao-ca-por-casa.md`.
 
 ## Arrancar no Mac
 
+Os comandos não levam comentários, para poderem ser colados no zsh.
+
 ```bash
 pnpm install
-cp .env.example .env.local                     # e preenche (ver abaixo)
-cp supabase/seed.local.sql.example supabase/seed.local.sql   # emails verdadeiros
-pnpm exec supabase start                       # mostra a URL e a anon/publishable key
-pnpm db:reset                                  # migrações + seed
-pnpm dev                                       # http://127.0.0.1:5173 › Primeira vez? Criar conta
+cp .env.example .env.local
+cp supabase/seed.local.sql.example supabase/seed.local.sql
+pnpm exec supabase start
+pnpm db:reset
+pnpm dev
 ```
+
+1. No `.env.local`, põe em `VITE_SUPABASE_ANON_KEY` a Publishable key que o `supabase start` mostra.
+2. No `supabase/seed.local.sql`, põe os emails verdadeiros. Este ficheiro fica fora do git.
+3. Abre http://127.0.0.1:5173 e carrega em **Primeira vez? Criar conta**.
+
+## Acesso
+
+- O login é com email e palavra-passe. O Google entra no Dia 4, só para os calendários.
+- Só conseguem criar conta os emails que estão na tabela `pessoa` (hook `before_user_created`).
+- Para criar ou mudar as pessoas, usa `select public.configurar_agregado('Cá por Casa', '<email nuno>', '<email rita>', date '2027-01-20');`. Na cloud corre-se no SQL Editor; o ficheiro `supabase/producao.sql.example` tem o modelo.
+- Na cloud, a opção "Confirm email" está desligada, porque o hook já limita quem entra.
 
 ## Comandos
 

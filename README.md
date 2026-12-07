@@ -32,7 +32,7 @@ pnpm dev                                       # http://127.0.0.1:5173
 | `pnpm build && pnpm preview`                   | build de produção com service worker           |
 | `pnpm db:reset`                                | recria a base local (migrações + seed)         |
 | `pnpm db:tipos`                                | regenera `src/core/supabase/database.types.ts` |
-| `pnpm exec supabase db push`                   | aplica as migrações no Supabase cloud          |
+| `pnpm exec supabase db push --remote`          | aplica as migrações no Supabase cloud          |
 
 ## Estrutura
 

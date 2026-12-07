@@ -180,3 +180,28 @@ function proximaComRRule(regra: string, depoisDe: DataLocal, ancora: DataLocal):
   if (!proxima) throw new Error(`Sem próxima ocorrência para ${regra}`)
   return deParts(proxima.getUTCFullYear(), proxima.getUTCMonth() + 1, proxima.getUTCDate())
 }
+
+const SIGLAS_DIA = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU']
+
+/**
+ * RRULE de uma periodicidade a partir da data do primeiro ciclo.
+ * - "Data fixa": o dia (da semana, do mês, ou dia e mês no anual) fica fixo na regra.
+ * - "Depois de feita": só a frequência; a próxima data conta a partir do dia em que foi tratada.
+ */
+export function construirRegra(
+  periodicidade: Exclude<Periodicidade, 'unica' | 'personalizada'>,
+  modo: 'fixa' | 'depois_feita',
+  data: DataLocal,
+): string {
+  const base = REGRA_POR_DEFEITO[periodicidade]
+  if (modo === 'depois_feita') return base
+  const { mes, dia } = partes(data)
+  switch (periodicidade) {
+    case 'semanal':
+      return `${base};BYDAY=${SIGLAS_DIA[diaDaSemana(data) - 1]}`
+    case 'anual':
+      return `${base};BYMONTH=${mes};BYMONTHDAY=${dia}`
+    default:
+      return `${base};BYMONTHDAY=${dia}`
+  }
+}

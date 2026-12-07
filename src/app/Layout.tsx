@@ -6,6 +6,8 @@ import { useSessao } from '@/core/supabase/sessao-contexto'
 import { usePessoas } from '@/core/pessoas/pessoas'
 import { SemAcesso } from '@/features/entrar/SemAcesso'
 import { Carregar } from '@/components/Carregar'
+import { DadosSupabase } from '@/core/dados/DadosSupabase'
+import { Folhas } from './Folhas'
 
 const COM_BOTAO_MAIS = ['/', '/tarefas', '/compras', '/agenda']
 
@@ -23,11 +25,15 @@ export function Layout() {
   if (isError || !eu) return <SemAcesso />
 
   return (
-    <div className="min-h-dvh pb-[calc(env(safe-area-inset-bottom)+88px)]">
-      <Outlet />
-      {COM_BOTAO_MAIS.includes(pathname) && <BotaoAdicionar />}
-      <BarraInferior caminho={pathname} />
-      <AvisoAtualizacao />
-    </div>
+    <DadosSupabase>
+      <div className="min-h-dvh pb-[calc(env(safe-area-inset-bottom)+88px)]">
+        <Outlet />
+        {COM_BOTAO_MAIS.includes(pathname) && <BotaoAdicionar />}
+        <BarraInferior caminho={pathname} />
+        <AvisoAtualizacao />
+      </div>
+      {/* Na demonstração, as folhas vêm dos dados fictícios (FonteDemo). */}
+      {!pathname.startsWith('/demo') && <Folhas />}
+    </DadosSupabase>
   )
 }

@@ -1,0 +1,3 @@
+-- Correr UMA vez no Supabase cloud: Dashboard › SQL Editor › New query › colar › Run.
+-- Cria o agregado e as duas pessoas (só estes dois emails conseguem entrar). Sem dados de exemplo.
+select public.configurar_agregado('Cá por Casa', 'email-do-nuno@gmail.com', 'email-da-rita@gmail.com', date '2027-01-20');

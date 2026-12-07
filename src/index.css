@@ -1,0 +1,175 @@
+@import 'tailwindcss';
+@import '@fontsource/plus-jakarta-sans/400.css';
+@import '@fontsource/plus-jakarta-sans/500.css';
+@import '@fontsource/plus-jakarta-sans/600.css';
+@import '@fontsource/plus-jakarta-sans/700.css';
+@import '@fontsource/plus-jakarta-sans/800.css';
+
+/*
+ * Temas (secção 12). Gerados a partir de src/core/tema/temas.ts;
+ * o teste temas.test.ts garante que ficam iguais.
+ */
+/* Sálvia */
+:root,
+[data-tema='salvia'] {
+  --bg: #f4f6f1;
+  --surf: #ffffff;
+  --ink: #1e2a22;
+  --muted: #56655a;
+  --acc: #2f6b4c;
+  --on-acc: #ffffff;
+  --soft: #e2eee6;
+  --line: #dce3da;
+  --warn: #b0412a;
+}
+
+/* Oceano */
+[data-tema='oceano'] {
+  --bg: #f2f5fa;
+  --surf: #ffffff;
+  --ink: #13203b;
+  --muted: #4e5b75;
+  --acc: #1f5fd6;
+  --on-acc: #ffffff;
+  --soft: #e1eafb;
+  --line: #d8dfeb;
+  --warn: #b3372b;
+}
+
+/* Terracota */
+[data-tema='terracota'] {
+  --bg: #faf5f0;
+  --surf: #ffffff;
+  --ink: #2b1d16;
+  --muted: #6b5548;
+  --acc: #a9441f;
+  --on-acc: #ffffff;
+  --soft: #f5e2d6;
+  --line: #eadcd0;
+  --warn: #9e2b2b;
+}
+
+/* Lavanda */
+[data-tema='lavanda'] {
+  --bg: #f6f4fb;
+  --surf: #ffffff;
+  --ink: #221a38;
+  --muted: #5d5577;
+  --acc: #5b3fd9;
+  --on-acc: #ffffff;
+  --soft: #e8e2ff;
+  --line: #e1dcef;
+  --warn: #b3372b;
+}
+
+/* Sol */
+[data-tema='sol'] {
+  --bg: #fffaec;
+  --surf: #ffffff;
+  --ink: #2a2312;
+  --muted: #675c40;
+  --acc: #8a5a0b;
+  --on-acc: #ffffff;
+  --soft: #fcebc2;
+  --line: #eee3c6;
+  --warn: #a8322a;
+}
+
+/* Grafite */
+[data-tema='grafite'] {
+  --bg: #f4f4f2;
+  --surf: #ffffff;
+  --ink: #161616;
+  --muted: #585858;
+  --acc: #161616;
+  --on-acc: #ffffff;
+  --soft: #e6e6e3;
+  --line: #ddddda;
+  --warn: #b3372b;
+}
+
+/* Rosa */
+[data-tema='rosa'] {
+  --bg: #fcf4f6;
+  --surf: #ffffff;
+  --ink: #2e1520;
+  --muted: #6e4e5b;
+  --acc: #b4285e;
+  --on-acc: #ffffff;
+  --soft: #f8dde7;
+  --line: #efdce3;
+  --warn: #9e2b2b;
+}
+
+/* Noite */
+[data-tema='noite'] {
+  --bg: #111318;
+  --surf: #1b1e26;
+  --ink: #eceef3;
+  --muted: #a3a9b7;
+  --acc: #7fd1a8;
+  --on-acc: #0e1a14;
+  --soft: #1f3a2d;
+  --line: #2b2f3a;
+  --warn: #f08a7a;
+}
+
+/* Ligação das variáveis ao Tailwind (bg-bg, text-ink, border-line…) e aos nomes do shadcn. */
+@theme inline {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+  --color-bg: var(--bg);
+  --color-surf: var(--surf);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-acc: var(--acc);
+  --color-on-acc: var(--on-acc);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-warn: var(--warn);
+
+  /* shadcn/ui */
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --color-card: var(--surf);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--surf);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--acc);
+  --color-primary-foreground: var(--on-acc);
+  --color-secondary: var(--soft);
+  --color-secondary-foreground: var(--acc);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--soft);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--warn);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--acc);
+
+  --radius-cartao: 18px;
+  --radius-sm: 14px;
+  --radius-md: 16px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+
+  --spacing-toque: 44px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    min-height: 100dvh;
+    overscroll-behavior-y: none;
+  }
+  * {
+    @apply border-line;
+  }
+  :focus-visible {
+    @apply outline-acc outline-2 outline-offset-2;
+  }
+}

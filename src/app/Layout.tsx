@@ -1,0 +1,31 @@
+import { Navigate, Outlet, useLocation } from 'react-router'
+import { BarraInferior } from './BarraInferior'
+import { BotaoAdicionar } from './BotaoAdicionar'
+import { AvisoAtualizacao } from './AvisoAtualizacao'
+import { useSessao } from '@/core/supabase/sessao'
+import { usePessoas } from '@/core/pessoas/pessoas'
+import { SemAcesso } from '@/features/entrar/SemAcesso'
+import { Carregar } from '@/components/Carregar'
+
+const COM_BOTAO_MAIS = ['/', '/tarefas', '/compras', '/agenda']
+
+/** Layout autenticado: conteúdo, botão + nas 4 abas principais e barra inferior. */
+export function Layout() {
+  const { sessao, aCarregar } = useSessao()
+  const { eu, isLoading, isError } = usePessoas()
+  const { pathname } = useLocation()
+
+  if (aCarregar) return <Carregar />
+  if (!sessao) return <Navigate to="/entrar" replace />
+  if (isLoading) return <Carregar />
+  if (isError || !eu) return <SemAcesso />
+
+  return (
+    <div className="min-h-dvh pb-[calc(env(safe-area-inset-bottom)+88px)]">
+      <Outlet />
+      {COM_BOTAO_MAIS.includes(pathname) && <BotaoAdicionar />}
+      <BarraInferior caminho={pathname} />
+      <AvisoAtualizacao />
+    </div>
+  )
+}

@@ -1,0 +1,3 @@
+-- Copia para supabase/seed.local.sql (fica fora do git) e põe os emails Google verdadeiros.
+-- Corre a seguir ao seed.sql em cada `supabase db reset`.
+select public.configurar_agregado('Cá por Casa', 'email-do-nuno@gmail.com', 'email-da-rita@gmail.com', date '2027-01-20');

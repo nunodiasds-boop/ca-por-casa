@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { ChevronLeft, RotateCcw, UserRound, Wifi, WifiOff } from 'lucide-react'
+import { CalendarPlus, ChevronLeft, RotateCcw, UserRound, Wifi, WifiOff } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAvisos } from '@/components/avisos'
 import { Pagina } from '@/components/Pagina'
@@ -11,6 +11,7 @@ import { ContextoNavegacao, type Destino } from '@/app/navegacao'
 import { Hoje } from '@/features/hoje/Hoje'
 import { Tarefas } from '@/features/tarefas/Tarefas'
 import { Compras } from '@/features/compras/Compras'
+import { Agenda } from '@/features/agenda/Agenda'
 import { cn } from '@/lib/utils'
 import { Cenarios } from './Cenarios'
 import { FonteDemo } from './FonteDemo'
@@ -20,6 +21,7 @@ const ECRAS: { valor: EcraDemo; rotulo: string }[] = [
   { valor: 'hoje', rotulo: 'Hoje' },
   { valor: 'tarefas', rotulo: 'Tarefas' },
   { valor: 'compras', rotulo: 'Compras' },
+  { valor: 'agenda', rotulo: 'Agenda' },
   { valor: 'motor', rotulo: 'Motor' },
 ]
 
@@ -37,6 +39,7 @@ export function Demo() {
         {ecra === 'hoje' && <Hoje />}
         {ecra === 'tarefas' && <Tarefas />}
         {ecra === 'compras' && <Compras />}
+        {ecra === 'agenda' && <Agenda />}
         {ecra === 'motor' && (
           <Pagina titulo="Motor de datas">
             <Cenarios />
@@ -72,7 +75,7 @@ function BarraDemo() {
         <div
           role="tablist"
           aria-label="Ecrã"
-          className="bg-bg mt-2 grid grid-cols-4 rounded-full p-1"
+          className="bg-bg mt-2 grid grid-cols-5 rounded-full p-1"
         >
           {ECRAS.map((e) => (
             <button
@@ -158,7 +161,12 @@ function BarraDemo() {
             <UserRound aria-hidden />
             Simular a Rita
           </Button>
-          {s.ecra === 'compras' ? (
+          {s.ecra === 'agenda' ? (
+            <Button size="sm" variant="contorno" onClick={() => mostrar(s.simularEventoCasa())}>
+              <CalendarPlus aria-hidden />
+              Evento no «Casa» pelo iPhone
+            </Button>
+          ) : s.ecra === 'compras' ? (
             <Button size="sm" variant="contorno" onClick={() => s.definirSemRede(!s.semRede)}>
               {s.semRede ? <Wifi aria-hidden /> : <WifiOff aria-hidden />}
               {s.semRede ? 'Voltar a ter rede' : 'Ficar sem rede'}

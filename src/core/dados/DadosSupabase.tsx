@@ -8,6 +8,7 @@ import type { ChavePessoa } from '../recorrencia'
 import type { Tables } from '../supabase/database.types'
 import { ContextoDados } from './contexto'
 import { sincronizar, useComprasSupabase } from './comprasSupabase'
+import { useCalendariosSupabase } from './calendariosSupabase'
 import type { Conclusao, Dados, Item } from './tipos'
 
 const CAMPOS_CONCLUSAO =
@@ -132,6 +133,7 @@ export function DadosSupabase({ children }: { children: ReactNode }) {
   }, [ativo, qc])
 
   const compras = useComprasSupabase(ativo)
+  const calendarios = useCalendariosSupabase(ativo)
 
   const valor = useMemo<Dados>(() => {
     const recarregar = (...chaves: string[]) =>
@@ -217,6 +219,7 @@ export function DadosSupabase({ children }: { children: ReactNode }) {
         await recarregar('subpassos')
       },
       compras,
+      calendarios,
     }
     // paraMotor depende só de chavePorId
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -233,6 +236,7 @@ export function DadosSupabase({ children }: { children: ReactNode }) {
     subpassos.data,
     nfc.data,
     compras,
+    calendarios,
   ])
 
   return <ContextoDados.Provider value={valor}>{children}</ContextoDados.Provider>

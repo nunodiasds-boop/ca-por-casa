@@ -97,7 +97,11 @@ export function FormularioTarefa({
       ]
 
   return (
-    <Folha aberta aoFechar={aoFechar} titulo={id ? 'Editar' : 'Nova tarefa'}>
+    <Folha
+      aberta
+      aoFechar={aoFechar}
+      titulo={id ? 'Editar' : agendamento ? 'Novo agendamento' : 'Nova tarefa'}
+    >
       <form
         className="flex flex-col gap-5"
         onSubmit={(e) => {
@@ -422,20 +426,33 @@ function Opcao({
 
 export function Interruptor({
   rotulo,
+  descricao,
   ativo,
+  desativado,
   aoMudar,
 }: {
   rotulo: string
+  descricao?: ReactNode
   ativo: boolean
+  desativado?: boolean
   aoMudar: (v: boolean) => void
 }) {
   return (
-    <label className="min-h-toque flex cursor-pointer items-center gap-3">
-      <span className="flex-1 text-[15px] font-semibold">{rotulo}</span>
+    <label
+      className={cn(
+        'min-h-toque flex items-center gap-3',
+        desativado ? 'cursor-not-allowed' : 'cursor-pointer',
+      )}
+    >
+      <span className="flex-1">
+        <span className="block text-[15px] font-semibold">{rotulo}</span>
+        {descricao && <span className="text-muted block text-sm">{descricao}</span>}
+      </span>
       <input
         type="checkbox"
         role="switch"
         checked={ativo}
+        disabled={desativado}
         onChange={(e) => aoMudar(e.target.checked)}
         className="peer sr-only"
       />
@@ -444,6 +461,7 @@ export function Interruptor({
         className={cn(
           'peer-focus-visible:outline-acc relative h-7 w-12 shrink-0 rounded-full transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2',
           ativo ? 'bg-acc' : 'bg-line',
+          desativado && 'opacity-50',
         )}
       >
         <span

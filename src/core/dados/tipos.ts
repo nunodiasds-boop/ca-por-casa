@@ -1,5 +1,6 @@
 import type { Tables, TablesInsert } from '../supabase/database.types'
 import type { ChavePessoa, ConclusaoMotor, Nomes } from '../recorrencia'
+import type { Interruptores } from '../calendario/regras'
 
 export type Item = Tables<'item'>
 export type CompraItem = Tables<'compra_item'>
@@ -57,6 +58,30 @@ export interface Dados {
   marcarSubpasso: (id: string, feito: boolean) => Promise<void>
   apagarSubpasso: (id: string) => Promise<void>
   compras: Compras
+  calendarios: Calendarios
+}
+
+/** Ligação Google de uma pessoa (sem tokens: esses ficam no servidor). */
+export interface LigacaoGoogle {
+  chave: ChavePessoa
+  ligado: boolean
+  email: string | null
+  erro: string | null
+  /** Esta conta consegue escrever no «Casa». */
+  casa: boolean
+  ultima_sync: string | null
+}
+
+/** Agenda › Calendários (secção 7.3). Os interruptores são iguais para os dois (decisão 07/12). */
+export interface Calendarios {
+  ligacoes: LigacaoGoogle[]
+  interruptores: Interruptores
+  /** Vai para a página de autorização da Google (conta de quem tem sessão). */
+  ligar: () => Promise<void>
+  desligar: () => Promise<void>
+  definirInterruptor: (chave: keyof Interruptores, ligado: boolean) => Promise<void>
+  /** Lê o «Casa» agora, sem esperar pelos 15 minutos. */
+  sincronizar: () => Promise<void>
 }
 
 export interface Compras {

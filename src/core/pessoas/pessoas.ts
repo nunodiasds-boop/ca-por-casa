@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { supabase } from '@/core/supabase/cliente'
-import { useSessao } from '@/core/supabase/sessao'
+import { useSessao } from '@/core/supabase/sessao-contexto'
 import type { Tables } from '@/core/supabase/database.types'
 
 export type Pessoa = Tables<'pessoa'>

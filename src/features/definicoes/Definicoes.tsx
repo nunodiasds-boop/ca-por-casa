@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { useTema } from '@/core/tema/store'
 import { IDS_TEMA, TEMAS, type Modo } from '@/core/tema/temas'
 import { usePessoas } from '@/core/pessoas/pessoas'
-import { sair, useSessao } from '@/core/supabase/sessao'
+import { sair, useSessao } from '@/core/supabase/sessao-contexto'
 import { cn } from '@/lib/utils'
 
 const MODOS: { valor: Modo; rotulo: string }[] = [

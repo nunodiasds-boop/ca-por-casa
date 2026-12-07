@@ -48,3 +48,10 @@ supabase/        migrations (com RLS), seed.sql, functions
 
 Sem contagens, rankings ou gráficos de quem fez o quê. Sem totais, saldos ou acertos de dinheiro.
 Português de Portugal, Europe/Lisbon, semana à segunda. Alvos ≥ 44 px, contraste ≥ 4,5:1, sem emojis.
+
+## Problemas conhecidos
+
+- `supabase start` falha com `manifest unknown` numa imagem (ex.: `postgrest:v17.1`): depois do
+  `supabase link`, o CLI tenta usar localmente as versões do projeto cloud, guardadas em
+  `supabase/.temp/*-version`, e algumas não estão publicadas. Apaga o ficheiro da imagem que falha
+  (ex.: `rm supabase/.temp/rest-version`) e volta a correr `supabase start`.

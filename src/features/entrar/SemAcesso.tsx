@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import { sair } from '@/core/supabase/sessao'
+import { sair } from '@/core/supabase/sessao-contexto'
 
 export function SemAcesso() {
   return (

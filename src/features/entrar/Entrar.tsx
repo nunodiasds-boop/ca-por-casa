@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { entrarComGoogle, useSessao } from '@/core/supabase/sessao'
+import { entrarComGoogle, useSessao } from '@/core/supabase/sessao-contexto'
 
 function LogoGoogle() {
   return (

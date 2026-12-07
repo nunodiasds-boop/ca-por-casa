@@ -9,6 +9,9 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  // 127.0.0.1 explícito: no macOS "localhost" pode ficar só em IPv6 e o regresso do login falha.
+  server: { host: '127.0.0.1', port: 5173, strictPort: true },
+  preview: { host: '127.0.0.1', port: 4173, strictPort: true },
   plugins: [
     react(),
     tailwindcss(),

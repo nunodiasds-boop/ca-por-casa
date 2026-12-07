@@ -16,7 +16,9 @@ export function Layout() {
   const { pathname } = useLocation()
 
   if (aCarregar) return <Carregar />
-  if (!sessao) return <Navigate to="/entrar" replace />
+  // Mantém ?error=… / #error=… do regresso do login, para o ecrã Entrar mostrar a causa.
+  if (!sessao)
+    return <Navigate to={`/entrar${window.location.search}${window.location.hash}`} replace />
   if (isLoading) return <Carregar />
   if (isError || !eu) return <SemAcesso />
 

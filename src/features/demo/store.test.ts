@@ -13,7 +13,9 @@ describe('demonstração', () => {
   it('a água (débito direto a 7 dez) já está tratada às 10h', async () => {
     const s = (await carregar()).getState()
     expect(s.itens.find((i) => i.id === 'agua')?.proxima_data).toBe('2027-01-07')
-    const c = s.conclusoes.find((x) => x.item_id === 'agua' && x.origem === 'debito_direto' && !x.desfeita)
+    const c = s.conclusoes.find(
+      (x) => x.item_id === 'agua' && x.origem === 'debito_direto' && !x.desfeita,
+    )
     expect(c?.feita_em).toBe('2026-12-07T06:00:00.000Z')
   })
 

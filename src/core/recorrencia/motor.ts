@@ -70,8 +70,11 @@ const ativas = (pausas: readonly PausaMotor[]) => pausas.filter((p) => p.ativa)
 // ---------------------------------------------------------------------------
 
 /** Pausa ativa que cobre `hoje`, se houver (a que acaba mais tarde). */
-export function pausaEmCurso(pausas: readonly PausaMotor[], hoje: DataLocal): PausaMotor | null {
-  const emCurso = ativas(pausas).filter((p) => p.inicio <= hoje && hoje <= p.fim)
+export function pausaEmCurso<P extends PausaMotor>(
+  pausas: readonly P[],
+  hoje: DataLocal,
+): P | null {
+  const emCurso = pausas.filter((p) => p.ativa && p.inicio <= hoje && hoje <= p.fim)
   return emCurso.sort((a, b) => comparar(dataLocal(b.fim), dataLocal(a.fim)))[0] ?? null
 }
 

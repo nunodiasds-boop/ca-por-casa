@@ -5,6 +5,7 @@ import {
   dataLocal,
   debitoDiretoPendente,
   desfazer,
+  estado,
   hojeEmLisboa,
   horaEmLisboa,
   instanteEmLisboa,
@@ -13,38 +14,65 @@ import {
   HORA_DEBITO_DIRETO,
   type ChavePessoa,
   type Origem,
-  type PausaMotor,
 } from '@/core/recorrencia'
-import { CONCLUSOES_DEMO, ITENS_DEMO, type ConclusaoDemo, type ItemDemo } from './dados'
+import { aplicar, opsAdicionar, type Operacao } from '@/core/offline/compras'
+import type {
+  CamposItem,
+  CompraItem,
+  Conclusao,
+  Item,
+  NfcTag,
+  Pausa,
+  Subpasso,
+} from '@/core/dados/tipos'
+import { gerarDemo, itemDemo } from './dados'
+
+export type EcraDemo = 'hoje' | 'tarefas' | 'compras' | 'motor'
 
 interface EstadoDemo {
-  itens: ItemDemo[]
-  conclusoes: ConclusaoDemo[]
-  pausa: PausaMotor | null
+  itens: Item[]
+  conclusoes: Conclusao[]
+  subpassos: Subpasso[]
+  nfc: NfcTag[]
+  compras: CompraItem[]
+  pausa: Pausa | null
+  /** Compras: simula estar sem rede; as alterações ficam pendentes até voltar. */
+  semRede: boolean
+  pendentes: number
   /** "Hoje" e hora simulados (Lisboa). */
   hoje: string
   hora: string
-  /** A última conclusão feita na página, para o aviso de 5 s com Desfazer. */
-  ultima: string | null
+  ecra: EcraDemo
+  /** Última coisa que a "Rita" fez, para o aviso na página. */
+  simulado: string | null
   definirAgora: (hoje: string, hora: string) => void
-  tratar: (id: string, quem: ChavePessoa) => void
+  definirEcra: (e: EcraDemo) => void
+  tratar: (id: string, quem: ChavePessoa) => Conclusao
   desfazer: (conclusaoId: string) => void
   adiar: (id: string, dias: number) => void
   ligarPausa: (dias: number) => void
   desligarPausa: () => void
-  esquecerUltima: () => void
+  guardarItem: (campos: CamposItem, id?: string) => void
+  apagarItem: (id: string) => void
+  adicionarSubpasso: (itemId: string, texto: string) => void
+  marcarSubpasso: (id: string, feito: boolean) => void
+  apagarSubpasso: (id: string) => void
+  operarCompras: (ops: Operacao[]) => void
+  definirSemRede: (semRede: boolean) => void
+  simularRita: () => void
+  esquecerSimulado: () => void
   repor: () => void
 }
 
 let seq = 0
-const novoId = () => `d${Date.now().toString(36)}${(seq++).toString(36)}`
+export const novoId = () => `d${Date.now().toString(36)}${(seq++).toString(36)}`
 
 export const agoraDe = (s: Pick<EstadoDemo, 'hoje' | 'hora'>) =>
   instanteEmLisboa(dataLocal(s.hoje), s.hora)
 
 function aplicarTratar(
-  itens: ItemDemo[],
-  conclusoes: ConclusaoDemo[],
+  itens: Item[],
+  conclusoes: Conclusao[],
   id: string,
   quem: ChavePessoa | null,
   agora: Date,
@@ -52,7 +80,7 @@ function aplicarTratar(
 ) {
   const item = itens.find((x) => x.id === id)!
   const r = tratar(item, { quem, agora, origem })
-  const conclusao: ConclusaoDemo = { ...r.conclusao, id: novoId(), item_id: id, desfeita: false }
+  const conclusao: Conclusao = { ...r.conclusao, id: novoId(), item_id: id, desfeita: false }
   return {
     itens: itens.map((x) => (x.id === id ? { ...x, ...r.item } : x)),
     conclusoes: [conclusao, ...conclusoes],
@@ -61,7 +89,7 @@ function aplicarTratar(
 }
 
 /** Faz o que o servidor fará: trata as contas com débito direto às 06:00 do dia de vencimento. */
-function correrDebitos(itens: ItemDemo[], conclusoes: ConclusaoDemo[], agora: Date) {
+function correrDebitos(itens: Item[], conclusoes: Conclusao[], agora: Date) {
   for (const original of itens) {
     for (let volta = 0; volta < 24; volta++) {
       const item = itens.find((x) => x.id === original.id)!
@@ -85,12 +113,16 @@ function inicial() {
   const agora = new Date()
   const hoje = hojeEmLisboa(agora)
   const hora = horaEmLisboa(agora)
+  const dados = gerarDemo(hoje)
   return {
-    ...correrDebitos(ITENS_DEMO, CONCLUSOES_DEMO, instanteEmLisboa(hoje, hora)),
+    ...dados,
+    ...correrDebitos(dados.itens, dados.conclusoes, instanteEmLisboa(hoje, hora)),
     pausa: null,
+    semRede: false,
+    pendentes: 0,
     hoje: hoje as string,
     hora,
-    ultima: null,
+    simulado: null,
   }
 }
 
@@ -98,19 +130,17 @@ export const useDemo = create<EstadoDemo>()(
   persist(
     (set, get) => ({
       ...inicial(),
+      ecra: 'hoje',
       definirAgora: (hoje, hora) => {
         const s = get()
-        set({
-          hoje,
-          hora,
-          ultima: null,
-          ...correrDebitos(s.itens, s.conclusoes, agoraDe({ hoje, hora })),
-        })
+        set({ hoje, hora, ...correrDebitos(s.itens, s.conclusoes, agoraDe({ hoje, hora })) })
       },
+      definirEcra: (ecra) => set({ ecra }),
       tratar: (id, quem) => {
         const s = get()
         const r = aplicarTratar(s.itens, s.conclusoes, id, quem, agoraDe(s), 'app')
-        set({ itens: r.itens, conclusoes: r.conclusoes, ultima: r.conclusao.id })
+        set({ itens: r.itens, conclusoes: r.conclusoes })
+        return r.conclusao
       },
       desfazer: (conclusaoId) => {
         const s = get()
@@ -123,7 +153,6 @@ export const useDemo = create<EstadoDemo>()(
         set({
           itens: s.itens.map((x) => (x.id === c.item_id ? { ...x, ...desfazer(c) } : x)),
           conclusoes: s.conclusoes.map((x) => (x.id === c.id ? { ...x, desfeita: true } : x)),
-          ultima: null,
         })
       },
       adiar: (id, dias) => {
@@ -136,7 +165,15 @@ export const useDemo = create<EstadoDemo>()(
       },
       ligarPausa: (dias) => {
         const hoje = dataLocal(get().hoje)
-        set({ pausa: { inicio: hoje, fim: somarDias(hoje, dias - 1), ativa: true } })
+        set({
+          pausa: {
+            id: 'pausa',
+            tipo: 'bebe',
+            inicio: hoje,
+            fim: somarDias(hoje, dias - 1),
+            ativa: true,
+          },
+        })
       },
       desligarPausa: () => {
         const { pausa, hoje } = get()
@@ -145,9 +182,71 @@ export const useDemo = create<EstadoDemo>()(
         const ontem = somarDias(dataLocal(hoje), -1)
         set({ pausa: ontem < pausa.inicio ? null : { ...pausa, fim: ontem } })
       },
-      esquecerUltima: () => set({ ultima: null }),
+      guardarItem: (campos, id) => {
+        const s = get()
+        set({
+          itens: id
+            ? s.itens.map((x) => (x.id === id ? ({ ...x, ...campos } as Item) : x))
+            : [...s.itens, itemDemo(novoId(), campos.titulo, campos as Partial<Item>)],
+        })
+      },
+      apagarItem: (id) => {
+        const s = get()
+        set({
+          itens: s.itens.filter((x) => x.id !== id),
+          conclusoes: s.conclusoes.filter((x) => x.item_id !== id),
+          subpassos: s.subpassos.filter((x) => x.item_id !== id),
+          nfc: s.nfc.filter((x) => x.item_id !== id),
+        })
+      },
+      adicionarSubpasso: (item_id, texto) => {
+        const s = get()
+        const ordem = s.subpassos.filter((x) => x.item_id === item_id).length
+        set({ subpassos: [...s.subpassos, { id: novoId(), item_id, texto, feito: false, ordem }] })
+      },
+      marcarSubpasso: (id, feito) =>
+        set({ subpassos: get().subpassos.map((x) => (x.id === id ? { ...x, feito } : x)) }),
+      apagarSubpasso: (id) => set({ subpassos: get().subpassos.filter((x) => x.id !== id) }),
+      operarCompras: (ops) => {
+        const s = get()
+        set({
+          compras: ops.reduce(aplicar, s.compras),
+          pendentes: s.semRede ? s.pendentes + ops.length : 0,
+        })
+      },
+      definirSemRede: (semRede) => set({ semRede, pendentes: semRede ? get().pendentes : 0 }),
+      simularRita: () => {
+        const s = get()
+        const hoje = dataLocal(s.hoje)
+        const pausas = s.pausa ? [s.pausa] : []
+        const alvo = s.itens.find((i) => {
+          if (i.tipo === 'agendamento') return false
+          const e = estado(i, hoje, pausas).estado
+          return e === 'hoje' || e === 'atrasada'
+        })
+        if (alvo) {
+          const r = aplicarTratar(s.itens, s.conclusoes, alvo.id, 'rita', agoraDe(s), 'app')
+          set({
+            itens: r.itens,
+            conclusoes: r.conclusoes,
+            simulado: `A Rita tratou «${alvo.titulo}».`,
+          })
+          return
+        }
+        const ops = opsAdicionar(
+          s.compras,
+          { nome: 'Iogurtes naturais', seccao: 'laticinios' },
+          novoId(),
+          new Date().toISOString(),
+        )
+        set({
+          compras: ops.reduce(aplicar, s.compras),
+          simulado: 'Nada para tratar hoje: a Rita pôs iogurtes nas compras.',
+        })
+      },
+      esquecerSimulado: () => set({ simulado: null }),
       repor: () => set(inicial()),
     }),
-    { name: 'cpc-demo', version: 1 },
+    { name: 'cpc-demo', version: 2, migrate: () => ({ ...inicial(), ecra: 'hoje' }) as never },
   ),
 )

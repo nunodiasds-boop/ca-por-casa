@@ -16,8 +16,10 @@ import {
   type Origem,
 } from '@/core/recorrencia'
 import { aplicar, opsAdicionar, type Operacao } from '@/core/offline/compras'
+import { INTERRUPTORES_POR_DEFEITO, type Interruptores } from '@/core/calendario/regras'
 import type {
   CamposItem,
+  LigacaoGoogle,
   CompraItem,
   Conclusao,
   Item,
@@ -27,7 +29,7 @@ import type {
 } from '@/core/dados/tipos'
 import { gerarDemo, itemDemo } from './dados'
 
-export type EcraDemo = 'hoje' | 'tarefas' | 'compras' | 'motor'
+export type EcraDemo = 'hoje' | 'tarefas' | 'compras' | 'agenda' | 'motor'
 
 interface EstadoDemo {
   itens: Item[]
@@ -36,6 +38,9 @@ interface EstadoDemo {
   nfc: NfcTag[]
   compras: CompraItem[]
   pausa: Pausa | null
+  /** Calendários fictícios (nada vai para a Google). */
+  ligacoes: LigacaoGoogle[]
+  interruptores: Interruptores
   /** Compras: simula estar sem rede; as alterações ficam pendentes até voltar. */
   semRede: boolean
   pendentes: number
@@ -60,6 +65,10 @@ interface EstadoDemo {
   operarCompras: (ops: Operacao[]) => void
   definirSemRede: (semRede: boolean) => void
   simularRita: () => void
+  ligarGoogle: (quem: ChavePessoa, ligado: boolean) => void
+  definirInterruptor: (chave: keyof Interruptores, ligado: boolean) => void
+  /** Um evento criado no «Casa» pelo iPhone chega à Agenda como agendamento de "Ambos". */
+  simularEventoCasa: () => string
   esquecerSimulado: () => void
   repor: () => void
 }
@@ -109,6 +118,18 @@ function correrDebitos(itens: Item[], conclusoes: Conclusao[], agora: Date) {
   return { itens, conclusoes }
 }
 
+const LIGACOES_INICIAIS: LigacaoGoogle[] = [
+  {
+    chave: 'nuno',
+    ligado: true,
+    email: 'nuno@exemplo.invalid',
+    erro: null,
+    casa: true,
+    ultima_sync: null,
+  },
+  { chave: 'rita', ligado: false, email: null, erro: null, casa: false, ultima_sync: null },
+]
+
 function inicial() {
   const agora = new Date()
   const hoje = hojeEmLisboa(agora)
@@ -118,6 +139,8 @@ function inicial() {
     ...dados,
     ...correrDebitos(dados.itens, dados.conclusoes, instanteEmLisboa(hoje, hora)),
     pausa: null,
+    ligacoes: LIGACOES_INICIAIS,
+    interruptores: INTERRUPTORES_POR_DEFEITO,
     semRede: false,
     pendentes: 0,
     hoje: hoje as string,
@@ -244,9 +267,48 @@ export const useDemo = create<EstadoDemo>()(
           simulado: 'Nada para tratar hoje: a Rita pôs iogurtes nas compras.',
         })
       },
+      ligarGoogle: (quem, ligado) =>
+        set({
+          ligacoes: get().ligacoes.map((l) =>
+            l.chave === quem
+              ? {
+                  ...l,
+                  ligado,
+                  email: ligado ? `${quem}@exemplo.invalid` : null,
+                  casa: ligado,
+                }
+              : l,
+          ),
+        }),
+      definirInterruptor: (chave, ligado) =>
+        set({ interruptores: { ...get().interruptores, [chave]: ligado } }),
+      simularEventoCasa: () => {
+        const s = get()
+        const data = somarDias(dataLocal(s.hoje), 2)
+        const titulo = 'Jantar com os avós'
+        set({
+          itens: [
+            ...s.itens,
+            itemDemo(novoId(), titulo, {
+              tipo: 'agendamento',
+              quem: 'ambos',
+              proxima_data: data,
+              hora: '20:00:00',
+              duracao_min: 120,
+              para_calendario: true,
+              google_event_id: `iphone${novoId()}`,
+              calendar_id: 'casa@group.calendar.google.com',
+            }),
+          ],
+          ligacoes: s.ligacoes.map((l) =>
+            l.casa ? { ...l, ultima_sync: agoraDe(s).toISOString() } : l,
+          ),
+        })
+        return `«${titulo}» foi criado no «Casa» pelo iPhone e chegou à Agenda.`
+      },
       esquecerSimulado: () => set({ simulado: null }),
       repor: () => set(inicial()),
     }),
-    { name: 'cpc-demo', version: 2, migrate: () => ({ ...inicial(), ecra: 'hoje' }) as never },
+    { name: 'cpc-demo', version: 3, migrate: () => ({ ...inicial(), ecra: 'hoje' }) as never },
   ),
 )

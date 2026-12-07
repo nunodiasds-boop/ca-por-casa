@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "agregado": {
                   Row: {
-                    "atualizado_em": string,"bebe_nascido": boolean,"bebe_nascimento": string | null,"criado_em": string,"criado_por": string | null,"id": string,"nome": string
+                    "atualizado_em": string,"bebe_nascido": boolean,"bebe_nascimento": string | null,"calendario_json": Json,"criado_em": string,"criado_por": string | null,"id": string,"nome": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "atualizado_em"?: string,"bebe_nascido"?: boolean,"bebe_nascimento"?: string | null,"criado_em"?: string,"criado_por"?: string | null,"id"?: string,"nome": string
+                    "atualizado_em"?: string,"bebe_nascido"?: boolean,"bebe_nascimento"?: string | null,"calendario_json"?: Json,"criado_em"?: string,"criado_por"?: string | null,"id"?: string,"nome": string
                   }
                   Update: {
-                    "atualizado_em"?: string,"bebe_nascido"?: boolean,"bebe_nascimento"?: string | null,"criado_em"?: string,"criado_por"?: string | null,"id"?: string,"nome"?: string
+                    "atualizado_em"?: string,"bebe_nascido"?: boolean,"bebe_nascimento"?: string | null,"calendario_json"?: Json,"criado_em"?: string,"criado_por"?: string | null,"id"?: string,"nome"?: string
                   }
                   Relationships: [
                     {
@@ -227,14 +227,14 @@ isOneToOne: false
                   ]
                 },"google_conta": {
                   Row: {
-                    "agregado_id": string,"atualizado_em": string,"calendar_id_pessoal": string | null,"casa_calendar_id": string | null,"criado_em": string,"criado_por": string | null,"id": string,"pessoa_id": string,"refresh_token_cifrado": string | null,"sync_token": string | null
+                    "agregado_id": string,"atualizado_em": string,"calendar_id_pessoal": string | null,"casa_calendar_id": string | null,"criado_em": string,"criado_por": string | null,"email": string | null,"erro": string | null,"id": string,"pessoa_id": string,"refresh_token_cifrado": string | null,"sync_token": string | null,"ultima_sync": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "agregado_id"?: string,"atualizado_em"?: string,"calendar_id_pessoal"?: string | null,"casa_calendar_id"?: string | null,"criado_em"?: string,"criado_por"?: string | null,"id"?: string,"pessoa_id": string,"refresh_token_cifrado"?: string | null,"sync_token"?: string | null
+                    "agregado_id"?: string,"atualizado_em"?: string,"calendar_id_pessoal"?: string | null,"casa_calendar_id"?: string | null,"criado_em"?: string,"criado_por"?: string | null,"email"?: string | null,"erro"?: string | null,"id"?: string,"pessoa_id": string,"refresh_token_cifrado"?: string | null,"sync_token"?: string | null,"ultima_sync"?: string | null
                   }
                   Update: {
-                    "agregado_id"?: string,"atualizado_em"?: string,"calendar_id_pessoal"?: string | null,"casa_calendar_id"?: string | null,"criado_em"?: string,"criado_por"?: string | null,"id"?: string,"pessoa_id"?: string,"refresh_token_cifrado"?: string | null,"sync_token"?: string | null
+                    "agregado_id"?: string,"atualizado_em"?: string,"calendar_id_pessoal"?: string | null,"casa_calendar_id"?: string | null,"criado_em"?: string,"criado_por"?: string | null,"email"?: string | null,"erro"?: string | null,"id"?: string,"pessoa_id"?: string,"refresh_token_cifrado"?: string | null,"sync_token"?: string | null,"ultima_sync"?: string | null
                   }
                   Relationships: [
                     {
@@ -785,6 +785,12 @@ isOneToOne: false
                            },
 "tratar_item":
 { Args: { "p_esperado_adiado_para": string | null,"p_esperado_proxima_data": string | null,"p_item_id": string,"p_nova_proxima_data": string | null,"p_novo_proximo_quem": Database["public"]["Enums"]["chave_pessoa"] | null,"p_origem"?: Database["public"]["Enums"]["origem_conclusao"] }; Returns: Database["public"]["Tables"]["conclusao"]["Row"]
+                           },
+"estado_calendarios":
+{ Args: Record<PropertyKey, never>; Returns: { "chave": Database["public"]["Enums"]["chave_pessoa"],"ligado": boolean,"email": string | null,"erro": string | null,"casa": boolean,"ultima_sync": string | null }[]
+                           },
+"pedir_sincronizacao":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "desfazer_conclusao":
 { Args: { "p_conclusao_id": string }; Returns: Database["public"]["Tables"]["item"]["Row"]

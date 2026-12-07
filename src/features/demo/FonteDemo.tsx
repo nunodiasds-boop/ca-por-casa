@@ -68,8 +68,18 @@ export function FonteDemo({ children }: { children: ReactNode }) {
       marcarSubpasso: async (id, feito) => st().marcarSubpasso(id, feito),
       apagarSubpasso: async (id) => st().apagarSubpasso(id),
       compras,
+      calendarios: {
+        ligacoes: s.ligacoes,
+        interruptores: s.interruptores,
+        ligar: async () => st().ligarGoogle(quem, true),
+        desligar: async () => st().ligarGoogle(quem, false),
+        definirInterruptor: async (chave, ligado) => st().definirInterruptor(chave, ligado),
+        sincronizar: async () => undefined,
+      },
     }
   }, [
+    s.ligacoes,
+    s.interruptores,
     s.compras,
     s.pendentes,
     s.semRede,

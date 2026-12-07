@@ -33,6 +33,18 @@ pnpm dev
 - Para criar ou mudar as pessoas, usa `select public.configurar_agregado('Cá por Casa', '<email nuno>', '<email rita>', date '2027-01-20');`. Na cloud corre-se no SQL Editor; o ficheiro `supabase/producao.sql.example` tem o modelo.
 - Na cloud, a opção "Confirm email" está desligada, porque o hook já limita quem entra.
 
+## Calendários Google (Dia 4)
+
+- Cada pessoa liga a sua conta em **Agenda › Calendários**. O refresh token fica cifrado
+  (AES-GCM) em `google_conta`, que a app não consegue ler (RLS sem políticas).
+- Regra de destino: Nuno → Google do Nuno; Rita → Google da Rita; o resto → «Casa».
+- Um gatilho em `item` põe o pedido em `calendario_fila` e acorda a Edge Function
+  `calendario-sync` (pg_net). O pg_cron acorda-a a cada 15 min para ler o «Casa» (syncToken).
+- Sem os segredos `projeto_url` e `chave_interna` no Vault (ex.: base local), os pedidos ficam
+  na fila e nada sai para a Google.
+- Funções locais: `cp supabase/functions/.env.example supabase/functions/.env` e
+  `pnpm exec supabase functions serve`.
+
 ## Comandos
 
 | Comando                                        | O que faz                                      |
@@ -44,6 +56,7 @@ pnpm dev
 | `pnpm db:reset`                                | recria a base local (migrações + seed)         |
 | `pnpm db:tipos`                                | regenera `src/core/supabase/database.types.ts` |
 | `pnpm exec supabase db push --remote`          | aplica as migrações no Supabase cloud          |
+| `pnpm exec supabase functions deploy`          | publica as Edge Functions no Supabase cloud    |
 
 ## Estrutura
 

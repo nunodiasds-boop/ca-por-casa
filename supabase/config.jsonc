@@ -483,6 +483,13 @@
     // },
   },
 
+  // Edge Functions do Dia 4. Sem verificação de JWT: o regresso da Google não traz sessão e o
+  // calendario-sync é chamado pelo pg_net com a chave interna; ambas verificam o acesso no código.
+  "functions": {
+    "google-oauth": { "verify_jwt": false },
+    "calendario-sync": { "verify_jwt": false },
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

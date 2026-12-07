@@ -11,14 +11,15 @@ export const ContextoSessao = createContext<EstadoSessao>({ sessao: null, aCarre
 
 export const useSessao = () => useContext(ContextoSessao)
 
-export function entrarComGoogle() {
-  return supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      redirectTo: `${window.location.origin}/`,
-      queryParams: { prompt: 'select_account' },
-    },
+export const entrar = (email: string, palavraPasse: string) =>
+  supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password: palavraPasse })
+
+/** Só funciona para os emails em `pessoa` (hook before_user_created). */
+export const criarConta = (email: string, palavraPasse: string) =>
+  supabase.auth.signUp({
+    email: email.trim().toLowerCase(),
+    password: palavraPasse,
+    options: { emailRedirectTo: `${window.location.origin}/` },
   })
-}
 
 export const sair = () => supabase.auth.signOut()

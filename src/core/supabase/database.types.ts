@@ -782,6 +782,12 @@ isOneToOne: false
                            },
 "minha_pessoa_id":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"tratar_item":
+{ Args: { "p_esperado_adiado_para": string | null,"p_esperado_proxima_data": string | null,"p_item_id": string,"p_nova_proxima_data": string | null,"p_novo_proximo_quem": Database["public"]["Enums"]["chave_pessoa"] | null,"p_origem"?: Database["public"]["Enums"]["origem_conclusao"] }; Returns: Database["public"]["Tables"]["conclusao"]["Row"]
+                           },
+"desfazer_conclusao":
+{ Args: { "p_conclusao_id": string }; Returns: Database["public"]["Tables"]["item"]["Row"]
                            }
           }
           Enums: {

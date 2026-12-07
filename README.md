@@ -15,7 +15,7 @@ fora do repositório: `02-especificacao-ca-por-casa.md`.
 pnpm install
 cp .env.example .env.local                     # e preenche (ver abaixo)
 cp supabase/seed.local.sql.example supabase/seed.local.sql   # emails verdadeiros
-cp supabase/.env.local.example supabase/.env.local     # Client ID e secret do Google
+cp supabase/env.local.example supabase/.env.local     # Client ID e secret do Google
 pnpm exec supabase start                       # mostra a URL e a anon/publishable key
 pnpm db:reset                                  # migrações + seed
 pnpm dev                                       # http://127.0.0.1:5173

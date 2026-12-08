@@ -12,6 +12,7 @@ import { supabase } from '@/core/supabase/cliente'
 import { Pausas } from './Pausas'
 import { Notificacoes } from './Notificacoes'
 import { AutocolantesNfc } from './AutocolantesNfc'
+import { OPCIONAIS } from '@/core/funcionalidades'
 
 /** Limite do plano gratuito do Supabase Storage (secção 10). */
 const LIMITE_FOTOS = 1024 ** 3
@@ -130,7 +131,7 @@ export function Definicoes() {
 
       <Notificacoes />
 
-      <AutocolantesNfc />
+      {OPCIONAIS.nfc && <AutocolantesNfc />}
 
       <EspacoFotos />
 

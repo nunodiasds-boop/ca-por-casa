@@ -40,6 +40,7 @@ import { Cenarios } from './Cenarios'
 import { FonteDemo } from './FonteDemo'
 import { agoraDe, useDemo, type EcraDemo } from './store'
 import { useDemo6 } from './storeDia6'
+import { OPCIONAIS } from '@/core/funcionalidades'
 
 const ECRAS: { valor: EcraDemo; rotulo: string }[] = [
   { valor: 'hoje', rotulo: 'Hoje' },
@@ -96,7 +97,7 @@ export function Demo() {
             </p>
             <Pausas />
             <Notificacoes />
-            <AutocolantesNfc />
+            {OPCIONAIS.nfc && <AutocolantesNfc />}
           </Pagina>
         )}
         {ecra === 'partilhar' && (
@@ -268,7 +269,7 @@ function BarraDemo() {
               <Share aria-hidden />
               Partilhar um link do telemóvel
             </Button>
-          ) : s.ecra === 'definicoes' ? (
+          ) : s.ecra === 'definicoes' && OPCIONAIS.nfc ? (
             <Button size="sm" variant="contorno" onClick={() => s.definirEcra('nfc')}>
               <Nfc aria-hidden />
               Abrir o link do autocolante «exaustor»

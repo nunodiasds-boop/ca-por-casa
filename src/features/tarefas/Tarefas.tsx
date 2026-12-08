@@ -22,6 +22,7 @@ import { useFiltroTipo, type FiltroTipo } from './filtros'
 import { Etiqueta } from '@/components/Etiqueta'
 import { textoMb, textoModo } from './textos'
 import { avatarDe, calcularLinhas, porData, textoEstado, type Linha } from './vista'
+import { OPCIONAIS } from '@/core/funcionalidades'
 
 const GRUPOS: Periodicidade[] = [
   'semanal',
@@ -117,7 +118,7 @@ function LinhaTarefa({ linha, agora }: { linha: Linha; agora: Date }) {
   const { item, est, conclusoes } = linha
   const hoje = hojeEmLisboa(agora)
   const recente = tratadoRecente(conclusoes, agora)
-  const temNfc = d.nfc.some((n) => n.item_id === item.id)
+  const temNfc = OPCIONAIS.nfc && d.nfc.some((n) => n.item_id === item.id)
   const emPausa = est.estado === 'em_pausa'
   const pode = est.estado !== 'concluida' && !emPausa
 

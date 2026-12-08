@@ -24,6 +24,7 @@ import { JANELAS } from './formulario'
 import { entrada } from './FormularioTarefa'
 import { textoMb, textoModo } from './textos'
 import { horaBonita, textoEstado } from './vista'
+import { OPCIONAIS } from '@/core/funcionalidades'
 
 /** Detalhe de uma tarefa, conta ou agendamento (secção 7.1). */
 export function DetalheTarefa({ id, aoFechar }: { id: string; aoFechar: () => void }) {
@@ -44,7 +45,7 @@ export function DetalheTarefa({ id, aoFechar }: { id: string; aoFechar: () => vo
     .sort((a, b) => (a.feita_em < b.feita_em ? 1 : -1))
   const recente = tratadoRecente(conclusoes, agora)
   const passos = d.subpassos.filter((s) => s.item_id === id).sort((a, b) => a.ordem - b.ordem)
-  const tags = d.nfc.filter((n) => n.item_id === id)
+  const tags = !OPCIONAIS.nfc ? [] : d.nfc.filter((n) => n.item_id === id)
   const agendamento = item.tipo === 'agendamento'
   const pode = !agendamento && est.estado !== 'concluida' && est.estado !== 'em_pausa'
 

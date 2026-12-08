@@ -488,6 +488,11 @@
   "functions": {
     "google-oauth": { "verify_jwt": false },
     "calendario-sync": { "verify_jwt": false },
+    // Dia 6: o nfc recebe o token pessoal (não é um JWT); notificacoes é chamada pelo pg_net com a
+    // chave interna; preview-link verifica a sessão no código. Todas verificam o acesso no código.
+    "nfc": { "verify_jwt": false },
+    "notificacoes": { "verify_jwt": false },
+    "preview-link": { "verify_jwt": false },
   },
 
   "analytics": {

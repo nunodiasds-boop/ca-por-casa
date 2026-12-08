@@ -12,6 +12,7 @@ import { usePessoas } from '@/core/pessoas/pessoas'
 import { agoraDe, novoId, useDemo } from './store'
 import { caminhoMiniatura, prepararFoto } from '@/core/fotos/fotos'
 import type { Bebe, Fotos, Receitas } from '@/core/dados/tipos'
+import { desligarPausaFerias, useModulosDemo } from './modulosDemo'
 
 /** Fotografias da demonstração: reduzidas a sério, mas só em memória (somem ao recarregar). */
 const fotosDemo = new Map<string, string>()
@@ -46,6 +47,7 @@ export function FonteDemo({ children }: { children: ReactNode }) {
   const quem = eu?.chave ?? 'nuno'
 
   const { hoje, hora } = s
+  const m = useModulosDemo()
   const valor = useMemo<Dados>(() => {
     const st = useDemo.getState
     const op = (ops: Operacao[]) => st().operarCompras(ops)
@@ -202,13 +204,23 @@ export function FonteDemo({ children }: { children: ReactNode }) {
       aCarregar: false,
       itens: s.itens,
       conclusoes: s.conclusoes,
-      pausas: s.pausa ? [s.pausa] : [],
+      pausas: [...(s.pausa ? [s.pausa] : []), ...m.pausas],
       subpassos: s.subpassos,
       nfc: s.nfc,
-      tratar: async (item) => st().tratar(item.id, quem),
+      tratar: async (item, origem) => st().tratar(item.id, quem, origem),
       desfazer: async (id) => st().desfazer(id),
       adiar: async (item, dias) => st().adiar(item.id, dias),
-      desligarPausa: async () => st().desligarPausa(),
+      desligarPausa: async (p) =>
+        p.tipo === 'ferias' ? desligarPausaFerias(p, st().hoje) : st().desligarPausa(),
+      ligarModoBebe: async (inicio, fim) => {
+        useDemo.setState({ pausa: { id: 'pausa', tipo: 'bebe', inicio, fim, ativa: true } })
+      },
+      ferias: m.ferias,
+      guardados: m.guardados,
+      casa: m.casa,
+      nos: m.nos,
+      notificacoes: m.notificacoes,
+      autocolantes: m.autocolantes,
       guardarItem: async (campos, id) => st().guardarItem(campos, id),
       apagarItem: async (id) => st().apagarItem(id),
       adicionarSubpasso: async (itemId, texto) => st().adicionarSubpasso(itemId, texto),
@@ -248,6 +260,7 @@ export function FonteDemo({ children }: { children: ReactNode }) {
     hoje,
     hora,
     quem,
+    m,
   ])
 
   return <ContextoDados.Provider value={valor}>{children}</ContextoDados.Provider>

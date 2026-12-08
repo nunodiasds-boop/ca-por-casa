@@ -1,6 +1,17 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Baby, CalendarPlus, ChevronLeft, RotateCcw, UserRound, Wifi, WifiOff } from 'lucide-react'
+import {
+  Baby,
+  CalendarPlus,
+  ChevronLeft,
+  Luggage,
+  Nfc,
+  RotateCcw,
+  Share,
+  UserRound,
+  Wifi,
+  WifiOff,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAvisos } from '@/components/avisos'
 import { Pagina } from '@/components/Pagina'
@@ -15,10 +26,20 @@ import { Compras } from '@/features/compras/Compras'
 import { Agenda } from '@/features/agenda/Agenda'
 import { Receitas } from '@/features/receitas/Receitas'
 import { Bebe, type Separador } from '@/features/bebe/Bebe'
+import { Ferias } from '@/features/ferias/Ferias'
+import { Guardados } from '@/features/guardados/Guardados'
+import { Casa } from '@/features/casa/Casa'
+import { Nos } from '@/features/nos/Nos'
+import { Pausas } from '@/features/definicoes/Pausas'
+import { Notificacoes } from '@/features/definicoes/Notificacoes'
+import { AutocolantesNfc } from '@/features/definicoes/AutocolantesNfc'
+import { Partilhar } from '@/features/partilhar/Partilhar'
+import { TratarAutocolante } from '@/features/nfc/TratarAutocolante'
 import { cn } from '@/lib/utils'
 import { Cenarios } from './Cenarios'
 import { FonteDemo } from './FonteDemo'
 import { agoraDe, useDemo, type EcraDemo } from './store'
+import { useDemo6 } from './storeDia6'
 
 const ECRAS: { valor: EcraDemo; rotulo: string }[] = [
   { valor: 'hoje', rotulo: 'Hoje' },
@@ -27,8 +48,19 @@ const ECRAS: { valor: EcraDemo; rotulo: string }[] = [
   { valor: 'agenda', rotulo: 'Agenda' },
   { valor: 'receitas', rotulo: 'Receitas' },
   { valor: 'bebe', rotulo: 'Bebé' },
+  { valor: 'ferias', rotulo: 'Férias' },
+  { valor: 'guardados', rotulo: 'Guardados' },
+  { valor: 'casa', rotulo: 'Casa' },
+  { valor: 'nos', rotulo: 'Nós' },
+  { valor: 'definicoes', rotulo: 'Definições' },
   { valor: 'motor', rotulo: 'Motor' },
 ]
+
+/** Partilha simulada (como se viesse do Safari ou do Instagram). */
+const PARTILHA = {
+  title: 'Carrinho de passeio leve',
+  url: 'https://exemplo.invalid/loja/carrinho-de-passeio-leve',
+}
 
 /**
  * Demonstração (pedido do Nuno, 07/12): os ecrãs reais com dados fictícios e um dia simulado.
@@ -53,6 +85,24 @@ export function Demo() {
         {ecra === 'agenda' && <Agenda />}
         {ecra === 'receitas' && <Receitas voltar={null} />}
         {ecra === 'bebe' && <Bebe key={separador} voltar={null} separadorInicial={separador} />}
+        {ecra === 'ferias' && <Ferias voltar={null} />}
+        {ecra === 'guardados' && <Guardados voltar={null} />}
+        {ecra === 'casa' && <Casa voltar={null} />}
+        {ecra === 'nos' && <Nos voltar={null} />}
+        {ecra === 'definicoes' && (
+          <Pagina titulo="Definições">
+            <p className="text-muted text-sm">
+              Só as secções novas do Dia 6. As notificações e o token são fictícios.
+            </p>
+            <Pausas />
+            <Notificacoes />
+            <AutocolantesNfc />
+          </Pagina>
+        )}
+        {ecra === 'partilhar' && (
+          <Partilhar partilha={PARTILHA} aoGuardar={(d) => definirEcra(d)} />
+        )}
+        {ecra === 'nfc' && <TratarAutocolante slug="exaustor" />}
         {ecra === 'motor' && (
           <Pagina titulo="Motor de datas">
             <Cenarios />
@@ -196,6 +246,33 @@ function BarraDemo() {
               <CalendarPlus aria-hidden />
               Evento no «Casa» pelo iPhone
             </Button>
+          ) : s.ecra === 'ferias' ? (
+            <Button
+              size="sm"
+              variant="contorno"
+              onClick={() => {
+                const v = useDemo6.getState().viagens.find((x) => x.fim >= s.hoje)
+                if (!v) return mostrar('Não há viagens por fazer.')
+                s.definirAgora(v.inicio, s.hora)
+                s.definirEcra('hoje')
+                mostrar(
+                  `Primeiro dia da viagem (${v.destino}): o Modo férias pôs as tarefas em pausa.`,
+                )
+              }}
+            >
+              <Luggage aria-hidden />
+              Ir para o primeiro dia da viagem
+            </Button>
+          ) : s.ecra === 'guardados' ? (
+            <Button size="sm" variant="contorno" onClick={() => s.definirEcra('partilhar')}>
+              <Share aria-hidden />
+              Partilhar um link do telemóvel
+            </Button>
+          ) : s.ecra === 'definicoes' ? (
+            <Button size="sm" variant="contorno" onClick={() => s.definirEcra('nfc')}>
+              <Nfc aria-hidden />
+              Abrir o link do autocolante «exaustor»
+            </Button>
           ) : s.ecra === 'compras' ? (
             <Button size="sm" variant="contorno" onClick={() => s.definirSemRede(!s.semRede)}>
               {s.semRede ? <Wifi aria-hidden /> : <WifiOff aria-hidden />}
@@ -210,7 +287,14 @@ function BarraDemo() {
               {pausaLigada ? 'Desligar Modo bebé' : 'Ligar Modo bebé (2 semanas)'}
             </Button>
           )}
-          <Button size="sm" variant="fantasma" onClick={s.repor}>
+          <Button
+            size="sm"
+            variant="fantasma"
+            onClick={() => {
+              s.repor()
+              useDemo6.getState().repor()
+            }}
+          >
             <RotateCcw aria-hidden />
             Repor
           </Button>

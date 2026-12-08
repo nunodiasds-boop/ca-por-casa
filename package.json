@@ -21,7 +21,9 @@
     "e2e": "playwright test",
     "icones": "pwa-assets-generator",
     "db:reset": "supabase db reset",
-    "db:tipos": "supabase gen types typescript --local > src/core/supabase/database.types.ts"
+    "db:tipos": "supabase gen types typescript --local > src/core/supabase/database.types.ts",
+    "nucleo:deno": "node scripts/nucleo-deno.mjs",
+    "vapid": "node scripts/vapid.mjs"
   },
   "dependencies": {
     "@fontsource/plus-jakarta-sans": "^5.3.1",

@@ -57,6 +57,25 @@ pnpm dev
   formulário). Registar o marco "Nasceu" grava a data verdadeira em `agregado.bebe_nascimento`.
   No modo noite só pode haver uma mamada e um sono a contar de cada vez (índice único).
 
+## Férias, Guardados, Casa, Nós, notificações e NFC (Dia 6)
+
+- **Modo férias automático** (`agregado.ferias_automatico`): um gatilho em `viagem` cria uma pausa
+  `ferias` por viagem; desligar apaga-as. Com o interruptor Férias da Agenda, cada viagem vai para o
+  «Casa» como evento de dia inteiro; as datas especiais de Nós vão todos os anos (`calendario_fila.tabela`).
+- **Edge Functions novas:** `notificacoes` (pg_cron no minuto 1 de cada hora: débitos diretos às
+  06:00, resumo do dia e contas às 08:00, resumo da semana ao domingo às 21:00, hora de Lisboa;
+  gatilho em `conclusao` para "o outro tratou"), `nfc` (token pessoal, 10 min entre leituras) e
+  `preview-link` (título e imagem dos links).
+- **Mesmo código na app e no servidor:** `src/core/servidor.ts` (motor de datas, textos das
+  notificações, NFC, pré-visualização) é empacotado em `supabase/functions/_shared/nucleo.gen.js`
+  com `pnpm nucleo:deno`. O teste `nucleo.test.ts` falha se o ficheiro gerado ficar desatualizado.
+- **Web Push** sem dependências (`_shared/webpush.ts`, VAPID + aes128gcm com WebCrypto). Chaves com
+  `pnpm vapid`: a pública em `VITE_VAPID_PUBLIC_KEY` e `VAPID_PUBLIC_KEY`, a privada só em
+  `VAPID_PRIVATE_KEY` (segredos das funções). O service worker importa `public/push-sw.js`.
+- **Partilhar para a app:** `share_target` no manifest → `/partilhar` (Guardados ou Receita).
+- **NFC:** `/t/:slug` (link no autocolante) e `POST /functions/v1/nfc` (Atalhos). Passo a passo em
+  Definições › Autocolantes NFC.
+
 ## Cópia de segurança (Dia 7)
 
 - `.github/workflows/copia-seguranca.yml`: todos os dias às 03:00 de Lisboa, `supabase db dump`
@@ -87,6 +106,8 @@ revisão de acessibilidade (axe e alvos de 44 px) nos 8 temas.
 | `pnpm db:tipos`                                | regenera `src/core/supabase/database.types.ts` |
 | `pnpm exec supabase db push --remote`          | aplica as migrações no Supabase cloud          |
 | `pnpm exec supabase functions deploy`          | publica as Edge Functions no Supabase cloud    |
+| `pnpm nucleo:deno`                             | regenera o núcleo partilhado com as funções    |
+| `pnpm vapid`                                   | gera as chaves VAPID das notificações          |
 
 ## Estrutura
 

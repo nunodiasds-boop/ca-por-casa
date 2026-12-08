@@ -1,20 +1,27 @@
 // Calendários Google (secção 8).
-//   { acao: 'fila' } → escreve no Google o que está em calendario_fila (gatilho em item)
+//   { acao: 'fila' } → escreve no Google o que está em calendario_fila (gatilhos em item, viagem
+//                      e nos_registo: viagens e datas especiais vão sempre para o «Casa»)
 //   { acao: 'sync' } → lê o «Casa» com syncToken e depois trata a fila (pg_cron, a cada 15 min)
 // Só aceita a chave interna (Authorization: Bearer <CHAVE_INTERNA>), usada pelo pg_net.
 
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import {
   INTERRUPTORES_POR_DEFEITO,
+  dataEspecialVai,
   destinoDe,
   emLisboa,
   eventoDe,
+  eventoDeDataEspecial,
+  eventoDeViagem,
   idDoEvento,
   planoSync,
   vaiParaCalendario,
+  viagemVai,
+  type DataEspecialCal,
   type EventoGoogle,
   type Interruptores,
   type ItemCal,
+  type ViagemCal,
 } from '../_shared/calendario.ts'
 import { decifrar, iguais } from '../_shared/cripto.ts'
 import { ErroGoogle, api, cal, evento, renovar } from '../_shared/google.ts'
@@ -42,10 +49,14 @@ interface Agregado {
   casa: Alvo | null
 }
 
+type Tabela = 'item' | 'viagem' | 'nos_registo'
+
 interface Pedido {
   id: number
   agregado_id: string
+  /** id do registo (item, viagem ou nos_registo, conforme `tabela`). */
   item_id: string
+  tabela: Tabela
   op: 'atualizar' | 'apagar'
   google_event_id: string | null
   calendar_id: string | null
@@ -143,30 +154,41 @@ async function apagarEvento(ctx: Contexto, agregadoId: string, calId: string, ev
   }
 }
 
-/** Põe o calendário de acordo com o item. Devolve os novos ids (ou null se não mudaram). */
-async function acertar(ctx: Contexto, item: ItemCal) {
-  const ag = await ctx.agregado((item as ItemCal & { agregado_id: string }).agregado_id)
-  const destino = destinoDe(item.quem)
-  const alvo = destino === 'casa' ? ag.casa : (ag.pessoal[destino] ?? null)
-  const deve = alvo && vaiParaCalendario(item, ag.int)
-  let ids = { google_event_id: item.google_event_id, calendar_id: item.calendar_id }
+interface Ids {
+  google_event_id: string | null
+  calendar_id: string | null
+}
 
-  if (ids.google_event_id && ids.calendar_id && (!deve || ids.calendar_id !== alvo!.calId)) {
-    await apagarEvento(ctx, ag.id, ids.calendar_id, ids.google_event_id)
+/**
+ * Põe o calendário de acordo com um registo: apaga o evento se já não deve estar lá (ou mudou de
+ * calendário) e cria ou atualiza no alvo. Devolve os novos ids (ou null se não mudaram).
+ */
+async function acertarEvento(
+  ctx: Contexto,
+  agregadoId: string,
+  registo: { id: string } & Ids,
+  alvo: Alvo | null,
+  deve: boolean,
+  corpo: () => EventoGoogle,
+): Promise<Ids | null> {
+  let ids: Ids = { google_event_id: registo.google_event_id, calendar_id: registo.calendar_id }
+
+  if (ids.google_event_id && ids.calendar_id && (!deve || ids.calendar_id !== alvo?.calId)) {
+    await apagarEvento(ctx, agregadoId, ids.calendar_id, ids.google_event_id)
     ids = { google_event_id: null, calendar_id: null }
   }
 
   if (deve && alvo) {
     const token = await ctx.token(alvo.conta)
-    const corpo = eventoDe(item)
+    const evCorpo = corpo()
     const patch = (evId: string) =>
-      api<EventoGoogle>(token, evento(alvo.calId, evId), { method: 'PATCH', body: corpo })
+      api<EventoGoogle>(token, evento(alvo.calId, evId), { method: 'PATCH', body: evCorpo })
     const inserir = async () => {
-      const evId = idDoEvento(item.id)
+      const evId = idDoEvento(registo.id)
       try {
         await api(token, `${cal(alvo.calId)}/events`, {
           method: 'POST',
-          body: { id: evId, ...corpo },
+          body: { id: evId, ...evCorpo },
         })
       } catch (e) {
         // Já existe (ou foi apagado antes): o PATCH com status confirmed repõe-no.
@@ -187,9 +209,43 @@ async function acertar(ctx: Contexto, item: ItemCal) {
     }
   }
 
-  return ids.google_event_id === item.google_event_id && ids.calendar_id === item.calendar_id
+  return ids.google_event_id === registo.google_event_id && ids.calendar_id === registo.calendar_id
     ? null
     : ids
+}
+
+/** Tarefas, contas e agendamentos: regra de destino (Nuno / Rita / «Casa»). */
+async function acertar(ctx: Contexto, item: ItemCal & { agregado_id: string }) {
+  const ag = await ctx.agregado(item.agregado_id)
+  const destino = destinoDe(item.quem)
+  const alvo = destino === 'casa' ? ag.casa : (ag.pessoal[destino] ?? null)
+  const deve = !!alvo && vaiParaCalendario(item, ag.int)
+  return acertarEvento(ctx, ag.id, item, alvo, deve, () => eventoDe(item))
+}
+
+/** Viagens e datas especiais: sempre no «Casa». */
+async function acertarRegisto(
+  ctx: Contexto,
+  tabela: 'viagem' | 'nos_registo',
+  r: (ViagemCal | DataEspecialCal) & { agregado_id: string },
+) {
+  const ag = await ctx.agregado(r.agregado_id)
+  if (tabela === 'viagem') {
+    const v = r as ViagemCal
+    return acertarEvento(ctx, ag.id, v, ag.casa, !!ag.casa && viagemVai(v, ag.int), () =>
+      eventoDeViagem(v),
+    )
+  }
+  const n = r as DataEspecialCal
+  return acertarEvento(ctx, ag.id, n, ag.casa, !!ag.casa && dataEspecialVai(n, ag.int), () =>
+    eventoDeDataEspecial(n),
+  )
+}
+
+const CAMPOS: Record<Tabela, string> = {
+  item: '*',
+  viagem: 'id, agregado_id, destino, inicio, fim, notas, google_event_id, calendar_id',
+  nos_registo: 'id, agregado_id, tipo, texto, data, google_event_id, calendar_id',
 }
 
 async function processarFila(sb: SupabaseClient, ctx: Contexto) {
@@ -201,14 +257,25 @@ async function processarFila(sb: SupabaseClient, ctx: Contexto) {
     const pedidos = (data ?? []) as Pedido[]
     if (pedidos.length === 0) break
 
-    // Um item mudado várias vezes conta uma vez; os 'apagar' guardam onde estava o evento.
+    // Um registo mudado várias vezes conta uma vez; os 'apagar' guardam onde estava o evento.
     const ultimos = new Map<string, Pedido>()
-    for (const p of pedidos) ultimos.set(`${p.op}:${p.item_id}:${p.google_event_id ?? ''}`, p)
-    const ids = [...new Set(pedidos.filter((p) => p.op === 'atualizar').map((p) => p.item_id))]
-    const { data: itens } = ids.length
-      ? await sb.from('item').select('*').in('id', ids)
-      : { data: [] }
-    const porId = new Map((itens ?? []).map((i) => [i.id as string, i as ItemCal]))
+    for (const p of pedidos) {
+      p.tabela ??= 'item'
+      ultimos.set(`${p.tabela}:${p.op}:${p.item_id}:${p.google_event_id ?? ''}`, p)
+    }
+    const porId = new Map<string, Record<string, unknown>>()
+    for (const tabela of ['item', 'viagem', 'nos_registo'] as const) {
+      const ids = [
+        ...new Set(
+          pedidos.filter((p) => p.op === 'atualizar' && p.tabela === tabela).map((p) => p.item_id),
+        ),
+      ]
+      if (!ids.length) continue
+      const { data } = await sb.from(tabela).select(CAMPOS[tabela]).in('id', ids)
+      for (const r of (data ?? []) as unknown as Record<string, unknown>[]) {
+        porId.set(`${tabela}:${r.id as string}`, r)
+      }
+    }
 
     for (const p of ultimos.values()) {
       try {
@@ -217,11 +284,18 @@ async function processarFila(sb: SupabaseClient, ctx: Contexto) {
             await apagarEvento(ctx, p.agregado_id, p.calendar_id, p.google_event_id)
           }
         } else {
-          const item = porId.get(p.item_id)
-          if (!item) continue
-          const novos = await acertar(ctx, item)
+          const r = porId.get(`${p.tabela}:${p.item_id}`)
+          if (!r) continue
+          const novos =
+            p.tabela === 'item'
+              ? await acertar(ctx, r as unknown as ItemCal & { agregado_id: string })
+              : await acertarRegisto(
+                  ctx,
+                  p.tabela,
+                  r as unknown as ViagemCal & { agregado_id: string },
+                )
           if (novos) {
-            const { error: e } = await sb.from('item').update(novos).eq('id', item.id)
+            const { error: e } = await sb.from(p.tabela).update(novos).eq('id', p.item_id)
             if (e) throw e
           }
         }
@@ -233,6 +307,7 @@ async function processarFila(sb: SupabaseClient, ctx: Contexto) {
           await sb.from('calendario_fila').insert({
             agregado_id: p.agregado_id,
             item_id: p.item_id,
+            tabela: p.tabela,
             op: p.op,
             google_event_id: p.google_event_id,
             calendar_id: p.calendar_id,

@@ -13,9 +13,9 @@ export function useAcoesTarefa() {
   const d = useDados()
   const { mostrar } = useAvisos()
   return {
-    tratar: async (item: Item) => {
+    tratar: async (item: Item, origem?: 'app' | 'nfc') => {
       try {
-        const c = await d.tratar(item)
+        const c = await d.tratar(item, origem)
         mostrar(`${item.titulo}: tratado`, {
           rotulo: 'Desfazer',
           fazer: () => void d.desfazer(c.id).catch((e) => mostrar(mensagemErro(e))),

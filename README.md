@@ -45,6 +45,18 @@ pnpm dev
 - Funções locais: `cp supabase/functions/.env.example supabase/functions/.env` e
   `pnpm exec supabase functions serve`.
 
+## Fotografias, receitas e bebé (Dia 5)
+
+- As fotografias são reduzidas no telemóvel (1600 px e miniatura de 400 px, WebP 0,8) e só essas
+  vão para o bucket privado `fotos` (`agregado_id/modulo/uuid.webp` e `uuid.min.webp`). O
+  original nunca sai do telemóvel. No Safari, que não gera WebP no canvas, o codificador
+  `@jsquash/webp` (WASM) só é descarregado na primeira fotografia.
+- Cada pessoa só grava a sua opinião numa receita (RLS). "Ingredientes para as compras" põe-nos
+  na lista com `origem_receita_id` e aparecem em "Receitas · nome".
+- Bebé: as consultas são agendamentos com a etiqueta `bebe` (interruptor "Consulta do bebé" no
+  formulário). Registar o marco "Nasceu" grava a data verdadeira em `agregado.bebe_nascimento`.
+  No modo noite só pode haver uma mamada e um sono a contar de cada vez (índice único).
+
 ## Comandos
 
 | Comando                                        | O que faz                                      |

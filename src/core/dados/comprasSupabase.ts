@@ -7,6 +7,8 @@ import {
   esvaziar,
   juntar,
   opsAdicionar,
+  opsIngredientes,
+  opsTirarIngredientes,
   opsLimparRiscados,
   vista,
   type Operacao,
@@ -53,6 +55,7 @@ async function enviar(op: Operacao): Promise<ResultadoEnvio> {
           frequente: op.linha.frequente,
           riscado: op.linha.riscado,
           na_lista: op.linha.na_lista,
+          origem_receita_id: op.linha.origem_receita_id,
         })
       : op.tipo === 'atualizar'
         ? supabase.from('compra_item').update(op.campos).eq('id', op.id)
@@ -163,6 +166,17 @@ export function useComprasSupabase(ativo: boolean): Compras {
             : [{ tipo: 'apagar', id }],
         )
       },
+      juntarIngredientes: (receitaId, ingredientes) =>
+        acrescentar(
+          opsIngredientes(
+            atual(),
+            receitaId,
+            ingredientes,
+            () => crypto.randomUUID(),
+            new Date().toISOString(),
+          ),
+        ),
+      tirarIngredientes: (receitaId) => acrescentar(opsTirarIngredientes(atual(), receitaId)),
     }
   }, [itens, fila.length, online])
 }

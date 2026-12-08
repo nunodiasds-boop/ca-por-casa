@@ -786,6 +786,9 @@ isOneToOne: false
 "tratar_item":
 { Args: { "p_esperado_adiado_para": string | null,"p_esperado_proxima_data": string | null,"p_item_id": string,"p_nova_proxima_data": string | null,"p_novo_proximo_quem": Database["public"]["Enums"]["chave_pessoa"] | null,"p_origem"?: Database["public"]["Enums"]["origem_conclusao"] }; Returns: Database["public"]["Tables"]["conclusao"]["Row"]
                            },
+"espaco_fotos":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "estado_calendarios":
 { Args: Record<PropertyKey, never>; Returns: { "chave": Database["public"]["Enums"]["chave_pessoa"],"ligado": boolean,"email": string | null,"erro": string | null,"casa": boolean,"ultima_sync": string | null }[]
                            },

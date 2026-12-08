@@ -38,7 +38,13 @@ export interface Formulario {
   mb_referencia: string
   link_pagamento: string
   debito_direto: boolean
+  /** Etiquetas do item (ex.: 'bebe' nas consultas do bebé, secção 7.5). */
+  etiquetas: string[]
+  /** Fotografia da fatura (contas), caminho no bucket "fotos". */
+  foto_fatura_path: string | null
 }
+
+export const ETIQUETA_BEBE = 'bebe'
 
 export const JANELAS: { valor: number; rotulo: string }[] = [
   { valor: 0, rotulo: 'No dia' },
@@ -80,6 +86,8 @@ export function deCampos(c: Partial<CamposItem>, hoje: DataLocal): Formulario {
     mb_referencia: c.mb_referencia ?? '',
     link_pagamento: c.link_pagamento ?? '',
     debito_direto: c.debito_direto ?? false,
+    etiquetas: c.etiquetas ?? [],
+    foto_fatura_path: c.foto_fatura_path ?? null,
   }
 }
 
@@ -147,6 +155,8 @@ export function paraCampos(f: Formulario, eu: ChavePessoa, original?: Item): Cam
     link_pagamento: conta ? vazio(f.link_pagamento) : null,
     debito_direto: conta && f.debito_direto,
     para_calendario: f.para_calendario,
+    etiquetas: f.etiquetas,
+    foto_fatura_path: conta ? f.foto_fatura_path : null,
   }
 }
 

@@ -12,6 +12,8 @@ export default defineConfig({
   // 127.0.0.1 explícito: no macOS "localhost" pode ficar só em IPv6 e o regresso do login falha.
   server: { host: '127.0.0.1', port: 5173, strictPort: true },
   preview: { host: '127.0.0.1', port: 4173, strictPort: true },
+  // O codificador WebP em WASM (fotografias no Safari) carrega o .wasm pelo seu próprio URL.
+  optimizeDeps: { exclude: ['@jsquash/webp'] },
   plugins: [
     react(),
     tailwindcss(),

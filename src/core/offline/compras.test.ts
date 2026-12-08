@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+  ingredientesNasCompras,
+  opsIngredientes,
+  opsTirarIngredientes,
   aplicar,
   esvaziar,
   juntar,
@@ -95,5 +98,46 @@ describe('fila de compras', () => {
   it('descarta operações rejeitadas pelo servidor', async () => {
     const resto = await esvaziar([{ tipo: 'apagar', id: '1' }], async () => 'rejeitado')
     expect(resto).toEqual([])
+  })
+})
+
+describe('ingredientes de receitas nas compras', () => {
+  const agora = '2026-12-10T10:00:00Z'
+  let n = 0
+  const id = () => `n${n++}`
+
+  it('entram na lista com a receita de origem e sem repetir o que já lá está', () => {
+    const leite = novaLinha({ nome: 'Ovos', seccao: 'laticinios' }, 'ovos', agora)
+    const ops = opsIngredientes(
+      [leite],
+      'shak',
+      ['Ovos', 'Tomate pelado', 'tomate pelado', ' '],
+      id,
+      agora,
+    )
+    expect(ops).toHaveLength(1)
+    const l = vista([leite], ops)
+    expect(l.find((x) => x.nome === 'Tomate pelado')).toMatchObject({
+      origem_receita_id: 'shak',
+      na_lista: true,
+    })
+    expect(ingredientesNasCompras(l, 'shak')).toBe(true)
+    expect(ingredientesNasCompras(l, 'outra')).toBe(false)
+  })
+
+  it('um item riscado não impede o ingrediente de voltar à lista', () => {
+    const riscado = {
+      ...novaLinha({ nome: 'Ovos', seccao: 'laticinios' }, 'o', agora),
+      riscado: true,
+    }
+    expect(opsIngredientes([riscado], 'r', ['Ovos'], id, agora)).toHaveLength(1)
+  })
+
+  it('tocar outra vez tira os ingredientes da receita (os frequentes voltam à despensa)', () => {
+    let l = vista([], opsIngredientes([], 'caril', ['Grão', 'Espinafres'], id, agora))
+    l = l.map((x) => (x.nome === 'Grão' ? { ...x, frequente: true } : x))
+    l = vista(l, opsTirarIngredientes(l, 'caril'))
+    expect(l.map((x) => [x.nome, x.na_lista])).toEqual([['Grão', false]])
+    expect(ingredientesNasCompras(l, 'caril')).toBe(false)
   })
 })

@@ -6,6 +6,35 @@ import { IDS_TEMA, TEMAS, type Modo } from '@/core/tema/temas'
 import { usePessoas } from '@/core/pessoas/pessoas'
 import { sair, useSessao } from '@/core/supabase/sessao-contexto'
 import { cn } from '@/lib/utils'
+import { useQuery } from '@tanstack/react-query'
+import { supabase } from '@/core/supabase/cliente'
+
+/** Limite do plano gratuito do Supabase Storage (secção 10). */
+const LIMITE_FOTOS = 1024 ** 3
+
+/** Espaço usado pelas fotografias (secção 10). */
+function EspacoFotos() {
+  const espaco = useQuery({
+    queryKey: ['espaco-fotos'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('espaco_fotos')
+      if (error) throw error
+      return Number(data)
+    },
+  })
+  const mb = (b: number) => (b / 1024 ** 2).toLocaleString('pt-PT', { maximumFractionDigits: 1 })
+  return (
+    <Seccao titulo="Fotografias">
+      <p className="rounded-cartao border-line bg-surf border p-4">
+        {espaco.data === undefined
+          ? espaco.isError
+            ? 'Não foi possível ler o espaço usado.'
+            : 'A calcular…'
+          : `${mb(espaco.data)} MB usados de ${mb(LIMITE_FOTOS)} MB`}
+      </p>
+    </Seccao>
+  )
+}
 
 const MODOS: { valor: Modo; rotulo: string }[] = [
   { valor: 'claro', rotulo: 'Claro' },
@@ -81,6 +110,8 @@ export function Definicoes() {
         </div>
         <p className="text-muted mt-2 text-sm">No modo escuro usa-se sempre o tema Noite.</p>
       </Seccao>
+
+      <EspacoFotos />
 
       <Seccao titulo="Conta">
         <div className="rounded-cartao border-line bg-surf flex items-center gap-3 border p-4">

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Check, ChevronsRight, Nfc, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { Folha } from '@/components/Folha'
+import { FotoGuardada } from '@/components/Foto'
 import { Button } from '@/components/ui/button'
 import { useAvisos } from '@/components/avisos'
 import { useDados } from '@/core/dados/contexto'
@@ -137,6 +138,14 @@ export function DetalheTarefa({ id, aoFechar }: { id: string; aoFechar: () => vo
           </div>
         )}
       </dl>
+
+      {item.foto_fatura_path && (
+        <FotoGuardada
+          caminho={item.foto_fatura_path}
+          alt={`Fatura de ${item.titulo}`}
+          className="mt-4 w-full rounded-[18px]"
+        />
+      )}
 
       {item.notas && (
         <section className="mt-4">

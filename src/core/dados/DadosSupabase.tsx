@@ -9,6 +9,9 @@ import type { Tables } from '../supabase/database.types'
 import { ContextoDados } from './contexto'
 import { sincronizar, useComprasSupabase } from './comprasSupabase'
 import { useCalendariosSupabase } from './calendariosSupabase'
+import { useReceitasSupabase } from './receitasSupabase'
+import { useBebeSupabase } from './bebeSupabase'
+import { useFotosSupabase } from './fotosSupabase'
 import type { Conclusao, Dados, Item } from './tipos'
 
 const CAMPOS_CONCLUSAO =
@@ -123,6 +126,12 @@ export function DadosSupabase({ children }: { children: ReactNode }) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'compra_item' }, () => {
         void sincronizar()
       })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'receita_opiniao' }, () =>
+        qc.invalidateQueries({ queryKey: ['receitas'] }),
+      )
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'bebe_registo' }, () =>
+        qc.invalidateQueries({ queryKey: ['bebe', 'registos'] }),
+      )
       .subscribe((estado) => {
         // Ao (re)ligar, apanha o que mudou enquanto o canal esteve em baixo.
         if (estado === 'SUBSCRIBED') void qc.invalidateQueries()
@@ -134,6 +143,9 @@ export function DadosSupabase({ children }: { children: ReactNode }) {
 
   const compras = useComprasSupabase(ativo)
   const calendarios = useCalendariosSupabase(ativo)
+  const receitas = useReceitasSupabase(ativo, eu, chavePorId)
+  const bebe = useBebeSupabase(ativo, eu?.agregado_id ?? null)
+  const fotos = useFotosSupabase(eu?.agregado_id ?? null)
 
   const valor = useMemo<Dados>(() => {
     const recarregar = (...chaves: string[]) =>
@@ -220,6 +232,9 @@ export function DadosSupabase({ children }: { children: ReactNode }) {
       },
       compras,
       calendarios,
+      receitas,
+      bebe,
+      fotos,
     }
     // paraMotor depende só de chavePorId
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -237,6 +252,9 @@ export function DadosSupabase({ children }: { children: ReactNode }) {
     nfc.data,
     compras,
     calendarios,
+    receitas,
+    bebe,
+    fotos,
   ])
 
   return <ContextoDados.Provider value={valor}>{children}</ContextoDados.Provider>

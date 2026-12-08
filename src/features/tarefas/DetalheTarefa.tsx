@@ -121,20 +121,26 @@ export function DetalheTarefa({ id, aoFechar }: { id: string; aoFechar: () => vo
           </div>
         ))}
         {item.mb_referencia && (
-          <div className="px-4 py-2 text-[15px] font-semibold">
-            {textoMb(item.mb_entidade, item.mb_referencia)}
+          <div className="flex min-h-11 items-center gap-3 px-4 py-2">
+            <dt className="text-muted w-40 shrink-0 text-sm">Pagamento</dt>
+            <dd className="text-[15px] font-semibold">
+              {textoMb(item.mb_entidade, item.mb_referencia)}
+            </dd>
           </div>
         )}
         {item.link_pagamento && (
-          <div className="px-4 py-2">
-            <a
-              href={item.link_pagamento}
-              target="_blank"
-              rel="noreferrer"
-              className="text-acc min-h-toque inline-flex items-center font-semibold underline"
-            >
-              Abrir link de pagamento
-            </a>
+          <div className="flex min-h-11 items-center gap-3 px-4 py-2">
+            <dt className="sr-only">Link de pagamento</dt>
+            <dd>
+              <a
+                href={item.link_pagamento}
+                target="_blank"
+                rel="noreferrer"
+                className="text-acc min-h-toque inline-flex items-center font-semibold underline"
+              >
+                Abrir link de pagamento
+              </a>
+            </dd>
           </div>
         )}
       </dl>

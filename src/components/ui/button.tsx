@@ -13,7 +13,7 @@ const buttonVariants = cva(
         suave: 'bg-soft text-acc hover:brightness-95',
         contorno: 'border border-line bg-surf text-ink hover:bg-soft',
         fantasma: 'text-ink hover:bg-soft',
-        aviso: 'bg-warn text-white hover:brightness-110',
+        aviso: 'bg-warn text-surf hover:brightness-110',
       },
       size: {
         default: 'px-5',

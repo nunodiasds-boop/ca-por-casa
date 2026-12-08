@@ -57,6 +57,24 @@ pnpm dev
   formulário). Registar o marco "Nasceu" grava a data verdadeira em `agregado.bebe_nascimento`.
   No modo noite só pode haver uma mamada e um sono a contar de cada vez (índice único).
 
+## Cópia de segurança (Dia 7)
+
+- `.github/workflows/copia-seguranca.yml`: todos os dias às 03:00 de Lisboa, `supabase db dump`
+  (papéis, esquema, dados) num artefacto privado de 30 dias; ao domingo copia também o bucket
+  `fotos` e depois apaga as fotografias órfãs com mais de 7 dias (`public.fotos_orfas()`).
+  Segredos do repositório: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_DB_URL`
+  (Session pooler).
+- Edge Function `backup-export` ("Fazer agora" em Definições): segredos `GITHUB_TOKEN_COPIA`
+  (token fine-grained, Actions: Read and write) e `GITHUB_REPOSITORIO`.
+- Exportar JSON/CSV é feito no telemóvel, com o RLS: só sai o agregado de quem exporta.
+- `supabase/tarefas-reais.sql.example`: modelo para carregar as tarefas e contas reais na cloud.
+
+## Testes de ponta a ponta
+
+Com o Supabase local a correr (`pnpm exec supabase start`), `pnpm e2e` faz o build, cria a conta do
+Nuno com a secret key local e corre os 3 fluxos (tratar, escrita livre, compras sem rede) e a
+revisão de acessibilidade (axe e alvos de 44 px) nos 8 temas.
+
 ## Comandos
 
 | Comando                                        | O que faz                                      |

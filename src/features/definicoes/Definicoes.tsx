@@ -8,6 +8,7 @@ import { sair, useSessao } from '@/core/supabase/sessao-contexto'
 import { cn } from '@/lib/utils'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/core/supabase/cliente'
+import { CopiaSeguranca } from './CopiaSeguranca'
 
 /** Limite do plano gratuito do Supabase Storage (secção 10). */
 const LIMITE_FOTOS = 1024 ** 3
@@ -125,6 +126,8 @@ export function Definicoes() {
           </Button>
         </div>
       </Seccao>
+
+      <CopiaSeguranca />
     </Pagina>
   )
 }

@@ -1,0 +1,88 @@
+-- Cá por Casa · Carregar as tarefas e contas reais (Dia 7), no Supabase cloud.
+-- 1. Copia para supabase/tarefas-reais.sql (fica fora do git: pode ter referências MB).
+-- 2. Ajusta títulos, dias, quem trata e referências. Apaga as linhas que não servem.
+-- 3. Dashboard › SQL Editor › New query › colar › Run. Pode correr-se mais do que uma vez:
+--    uma tarefa com o mesmo título já existente não é criada outra vez.
+-- Começa pela lista da secção 18. As datas contam a partir de hoje; nada fica atrasado.
+-- Os autocolantes NFC associam-se depois em Definições › Autocolantes NFC.
+
+create or replace function pg_temp.proximo_dia_mes(dia int, desde date default current_date)
+returns date language sql as $$
+  with m as (
+    select generate_series(date_trunc('month', desde)::date, (date_trunc('month', desde) + interval '13 months')::date, interval '1 month')::date as mes
+  )
+  select min(least(mes + (dia - 1), (mes + interval '1 month - 1 day')::date))
+  from m
+  where least(mes + (dia - 1), (mes + interval '1 month - 1 day')::date) >= desde
+$$;
+
+create or replace function pg_temp.proxima_mes_dia(meses int[], dia int, desde date default current_date)
+returns date language sql as $$
+  select min(make_date(a, m, dia))
+  from unnest(array[extract(year from desde)::int, extract(year from desde)::int + 1]) a, unnest(meses) m
+  where make_date(a, m, dia) >= desde
+$$;
+
+create or replace function pg_temp.proximo_dia_semana(dow int, desde date default current_date)
+returns date language sql as $$
+  select desde + ((dow - extract(isodow from desde)::int + 7) % 7)
+$$;
+
+do $$
+declare
+  ag uuid;
+  nuno uuid;
+  rita uuid;
+  bebe date;
+begin
+  select id, coalesce(bebe_nascimento, date '2027-01-20') into ag, bebe from public.agregado order by criado_em limit 1;
+  select id into nuno from public.pessoa where agregado_id = ag and chave = 'nuno';
+  select id into rita from public.pessoa where agregado_id = ag and chave = 'rita';
+  if ag is null or nuno is null or rita is null then
+    raise exception 'Falta o agregado: corre primeiro supabase/producao.sql.example';
+  end if;
+
+  -- (titulo, tipo, quem, periodicidade, rrule, modo, janela_dias, proxima_data, essencial,
+  --  para_calendario, debito_direto, mb_entidade, mb_referencia, criado_por)
+  insert into public.item (agregado_id, titulo, tipo, quem, proximo_quem, periodicidade, rrule, modo, janela_dias,
+                           proxima_data, essencial, para_calendario, debito_direto, mb_entidade, mb_referencia,
+                           data_inicio, etiquetas, criado_por)
+  select ag, t.titulo, t.tipo::public.tipo_item, t.quem::public.quem,
+         case when t.quem = 'alternar' then 'nuno'::public.chave_pessoa end,
+         t.periodicidade::public.periodicidade, t.rrule, t.modo::public.modo_data, t.janela, t.proxima,
+         t.essencial, t.calendario, t.debito, t.mb_ent, t.mb_ref, t.inicio, t.etiquetas,
+         case when t.quem = 'rita' then rita else nuno end
+  from (values
+    ('Pagar condomínio', 'conta', 'nuno', 'mensal', 'FREQ=MONTHLY;BYMONTHDAY=6', 'fixa', 3,
+       pg_temp.proximo_dia_mes(6), true, true, false, null::text, null::text, null::date, '{}'::text[]),
+    ('Eletricidade', 'conta', 'rita', 'mensal', 'FREQ=MONTHLY;BYMONTHDAY=10', 'fixa', 3,
+       pg_temp.proximo_dia_mes(10), true, true, true, null, null, null, '{}'),
+    ('Internet', 'conta', 'nuno', 'mensal', 'FREQ=MONTHLY;BYMONTHDAY=12', 'fixa', 3,
+       pg_temp.proximo_dia_mes(12), true, true, false, null, null, null, '{}'),
+    ('Renovar seguro do carro', 'conta', 'nuno', 'anual', 'FREQ=YEARLY;BYMONTH=3;BYMONTHDAY=1', 'fixa', 14,
+       pg_temp.proxima_mes_dia(array[3], 1), true, true, false, null, null, null, '{}'),
+    ('Trocar lençóis', 'tarefa', 'qualquer', 'semanal', 'FREQ=WEEKLY', 'depois_feita', 1,
+       current_date + 7, false, false, false, null, null, null, '{}'),
+    ('Regar plantas', 'tarefa', 'rita', 'semanal', 'FREQ=WEEKLY;BYDAY=MO', 'fixa', 1,
+       pg_temp.proximo_dia_semana(1, current_date + 1), false, false, false, null, null, null, '{}'),
+    ('Levar o vidro ao ecoponto', 'tarefa', 'nuno', 'semanal', 'FREQ=WEEKLY', 'depois_feita', 1,
+       current_date + 7, false, false, false, null, null, null, '{}'),
+    ('Limpar frigorífico', 'tarefa', 'alternar', 'mensal', 'FREQ=MONTHLY', 'depois_feita', 3,
+       (current_date + interval '1 month')::date, false, false, false, null, null, null, '{}'),
+    ('Limpar filtro do exaustor', 'tarefa', 'qualquer', 'trimestral', 'FREQ=MONTHLY;INTERVAL=3', 'depois_feita', 7,
+       (current_date + interval '3 months')::date, false, false, false, null, null, null, '{}'),
+    ('Purgar radiadores', 'tarefa', 'nuno', 'semestral', 'FREQ=YEARLY;BYMONTH=4,10;BYMONTHDAY=1', 'fixa', 14,
+       pg_temp.proxima_mes_dia(array[4, 10], 1), false, true, false, null, null, null, '{}'),
+    ('Testar detetor de fumo', 'tarefa', 'rita', 'semestral', 'FREQ=YEARLY;BYMONTH=6,12;BYMONTHDAY=1', 'fixa', 14,
+       pg_temp.proxima_mes_dia(array[6, 12], 1), true, true, false, null, null, null, '{}'),
+    ('Esterilizar biberões', 'tarefa', 'qualquer', 'personalizada', 'FREQ=DAILY', 'depois_feita', 0,
+       bebe, true, false, false, null, null, bebe, array['bebe'])
+  ) as t(titulo, tipo, quem, periodicidade, rrule, modo, janela, proxima, essencial, calendario, debito,
+         mb_ent, mb_ref, inicio, etiquetas)
+  where not exists (
+    select 1 from public.item i where i.agregado_id = ag and i.titulo = t.titulo and not i.arquivado
+  );
+end $$;
+
+-- Ver o que ficou:
+select titulo, tipo, quem, periodicidade, proxima_data from public.item where not arquivado order by proxima_data;

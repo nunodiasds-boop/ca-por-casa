@@ -73,8 +73,17 @@ pnpm dev
   `pnpm vapid`: a pública em `VITE_VAPID_PUBLIC_KEY` e `VAPID_PUBLIC_KEY`, a privada só em
   `VAPID_PRIVATE_KEY` (segredos das funções). O service worker importa `public/push-sw.js`.
 - **Partilhar para a app:** `share_target` no manifest → `/partilhar` (Guardados ou Receita).
-- **NFC:** `/t/:slug` (link no autocolante) e `POST /functions/v1/nfc` (Atalhos). Passo a passo em
-  Definições › Autocolantes NFC.
+- **NFC:** ver «Funcionalidades opcionais após rollout».
+
+## Funcionalidades opcionais após rollout
+
+Código feito e testado, mas escondido na app (`src/core/funcionalidades.ts`). Para ligar: muda a
+opção para `true` e faz deploy.
+
+- **Autocolantes NFC** (`OPCIONAIS.nfc`): `/t/:slug` (link no autocolante), `POST /functions/v1/nfc`
+  (Atalhos), secção Definições › Autocolantes NFC com o passo a passo, etiqueta «NFC» e
+  autocolantes no detalhe da tarefa. As tabelas (`nfc_tag`, `nfc_token`, `nfc_leitura`) e a Edge
+  Function `nfc` ficam criadas; sem token gerado, o endpoint responde sempre «token inválido».
 
 ## Cópia de segurança (Dia 7)
 

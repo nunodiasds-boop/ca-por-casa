@@ -11,17 +11,20 @@ import { lerEtiquetas, lerIngredientes, normalizarLink } from './vista'
 /** Nova receita ou edição: fotografia, título, link, fonte, notas, etiquetas e ingredientes. */
 export function FormularioReceita({
   id,
+  inicial,
   aoFechar,
 }: {
   id?: string
+  /** Vindo da partilha do telemóvel (Web Share Target): link e título já preenchidos. */
+  inicial?: { link?: string | null; titulo?: string | null }
   /** Com o id da receita gravada, ou sem nada se cancelou. */
   aoFechar: (id?: string) => void
 }) {
   const { receitas, fotos } = useDados()
   const { mostrar } = useAvisos()
   const original = id ? receitas.lista.find((r) => r.id === id) : undefined
-  const [titulo, setTitulo] = useState(original?.titulo ?? '')
-  const [link, setLink] = useState(original?.link ?? '')
+  const [titulo, setTitulo] = useState(original?.titulo ?? inicial?.titulo ?? '')
+  const [link, setLink] = useState(original?.link ?? inicial?.link ?? '')
   const [fonte, setFonte] = useState(original?.fonte ?? '')
   const [notas, setNotas] = useState(original?.notas ?? '')
   const [etiquetas, setEtiquetas] = useState(original?.etiquetas.join(', ') ?? '')

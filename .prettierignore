@@ -3,3 +3,4 @@ dev-dist
 pnpm-lock.yaml
 src/core/supabase/database.types.ts
 supabase/.temp
+supabase/functions/_shared/nucleo.gen.js

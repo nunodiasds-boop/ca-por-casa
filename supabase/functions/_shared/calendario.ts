@@ -113,6 +113,7 @@ export interface EventoGoogle {
   start?: { date?: string; dateTime?: string; timeZone?: string }
   end?: { date?: string; dateTime?: string; timeZone?: string }
   extendedProperties?: { private?: Record<string, string> }
+  transparency?: 'opaque' | 'transparent'
 }
 
 const grupos = (s: string, n: number) => s.replace(new RegExp(`(\\d{${n}})(?=\\d)`, 'g'), '$1 ')
@@ -236,11 +237,73 @@ export function planoSync(
       if (!mesmos(campos, item)) out.push({ acao: 'atualizar', item_id: item.id, ...campos })
       continue
     }
-    if (ev.extendedProperties?.private?.cpcItemId) continue // da app, item já não existe
+    if (daApp(ev)) continue // da app (item, viagem ou data especial): a app é que manda
     if (ev.recurringEventId) continue // ocorrência de uma série
     const campos = agendamentoDe(ev)
     if (!campos || campos.proxima_data < ontem) continue
     out.push({ acao: 'criar', google_event_id: ev.id, calendar_id: casaCalendarId, ...campos })
   }
   return out
+}
+
+/** Evento criado pela app (tarefa, conta, agendamento, viagem ou data especial). */
+export const daApp = (ev: EventoGoogle) =>
+  Object.keys(ev.extendedProperties?.private ?? {}).some((k) => k.startsWith('cpc'))
+
+// ---------------------------------------------------------------------------
+// Dia 6: viagens (interruptor "Férias") e datas especiais de Nós, sempre no «Casa».
+// ---------------------------------------------------------------------------
+
+export interface ViagemCal {
+  id: string
+  destino: string
+  inicio: string
+  fim: string
+  notas: string | null
+  google_event_id: string | null
+  calendar_id: string | null
+}
+
+export interface DataEspecialCal {
+  id: string
+  tipo: 'decisao' | 'conversa' | 'data_especial'
+  texto: string
+  data: string | null
+  google_event_id: string | null
+  calendar_id: string | null
+}
+
+export const viagemVai = (_v: ViagemCal, int: Interruptores) => int.casa && int.ferias
+
+/** As datas especiais vão sempre para o «Casa» (secção 7.9), se o «Casa» estiver ligado. */
+export const dataEspecialVai = (n: DataEspecialCal, int: Interruptores) =>
+  int.casa && n.tipo === 'data_especial' && !!n.data
+
+const umDiaDepois = (data: string) => somarMinutos(data, '00:00', 24 * 60).data
+
+/** Viagem → evento de dia inteiro, do primeiro ao último dia. */
+export function eventoDeViagem(v: ViagemCal): EventoGoogle {
+  return {
+    summary: `Férias · ${v.destino}`,
+    description: [v.notas, ASSINATURA].filter(Boolean).join('\n'),
+    start: { date: v.inicio },
+    end: { date: umDiaDepois(v.fim) },
+    status: 'confirmed',
+    transparency: 'transparent',
+    extendedProperties: { private: { cpcViagemId: v.id } },
+  }
+}
+
+/** Data especial → evento de dia inteiro que se repete todos os anos. */
+export function eventoDeDataEspecial(n: DataEspecialCal): EventoGoogle {
+  return {
+    summary: n.texto,
+    description: ASSINATURA,
+    start: { date: n.data! },
+    end: { date: umDiaDepois(n.data!) },
+    recurrence: ['RRULE:FREQ=YEARLY'],
+    status: 'confirmed',
+    transparency: 'transparent',
+    extendedProperties: { private: { cpcNosId: n.id } },
+  }
 }

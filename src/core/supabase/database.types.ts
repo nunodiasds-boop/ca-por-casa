@@ -3,18 +3,36 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "public": {
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
           Tables: {
             "agregado": {
                   Row: {
-                    "atualizado_em": string,"bebe_nascido": boolean,"bebe_nascimento": string | null,"calendario_json": Json,"criado_em": string,"criado_por": string | null,"id": string,"nome": string
+                    "atualizado_em": string,"bebe_nascido": boolean,"bebe_nascimento": string | null,"calendario_json": NonNullable<Json>,"criado_em": string,"criado_por": string | null,"ferias_automatico": boolean,"id": string,"nome": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "atualizado_em"?: string,"bebe_nascido"?: boolean,"bebe_nascimento"?: string | null,"calendario_json"?: Json,"criado_em"?: string,"criado_por"?: string | null,"id"?: string,"nome": string
+                    "atualizado_em"?: string,"bebe_nascido"?: boolean,"bebe_nascimento"?: string | null,"calendario_json"?: NonNullable<Json>,"criado_em"?: string,"criado_por"?: string | null,"ferias_automatico"?: boolean,"id"?: string,"nome": string
                   }
                   Update: {
-                    "atualizado_em"?: string,"bebe_nascido"?: boolean,"bebe_nascimento"?: string | null,"calendario_json"?: Json,"criado_em"?: string,"criado_por"?: string | null,"id"?: string,"nome"?: string
+                    "atualizado_em"?: string,"bebe_nascido"?: boolean,"bebe_nascimento"?: string | null,"calendario_json"?: NonNullable<Json>,"criado_em"?: string,"criado_por"?: string | null,"ferias_automatico"?: boolean,"id"?: string,"nome"?: string
                   }
                   Relationships: [
                     {
@@ -126,6 +144,26 @@ isOneToOne: false
       columns: ["criado_por"]
 isOneToOne: false
       referencedRelation: "pessoa"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"calendario_fila": {
+                  Row: {
+                    "agregado_id": string,"calendar_id": string | null,"criado_em": string,"erro": string | null,"google_event_id": string | null,"id": number,"item_id": string,"op": string,"tabela": string,"tentativas": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agregado_id": string,"calendar_id"?: string | null,"criado_em"?: string,"erro"?: string | null,"google_event_id"?: string | null,"id"?: never,"item_id": string,"op": string,"tabela"?: string,"tentativas"?: number
+                  }
+                  Update: {
+                    "agregado_id"?: string,"calendar_id"?: string | null,"criado_em"?: string,"erro"?: string | null,"google_event_id"?: string | null,"id"?: never,"item_id"?: string,"op"?: string,"tabela"?: string,"tentativas"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "calendario_fila_agregado_id_fkey"
+      columns: ["agregado_id"]
+isOneToOne: false
+      referencedRelation: "agregado"
       referencedColumns: ["id"]
     }
                   ]
@@ -367,6 +405,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"nfc_leitura": {
+                  Row: {
+                    "agregado_id": string,"criado_em": string,"id": string,"lido_em": string,"pessoa_id": string,"tag_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agregado_id": string,"criado_em"?: string,"id"?: string,"lido_em"?: string,"pessoa_id": string,"tag_id": string
+                  }
+                  Update: {
+                    "agregado_id"?: string,"criado_em"?: string,"id"?: string,"lido_em"?: string,"pessoa_id"?: string,"tag_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "nfc_leitura_agregado_id_fkey"
+      columns: ["agregado_id"]
+isOneToOne: false
+      referencedRelation: "agregado"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "nfc_leitura_pessoa_id_fkey"
+      columns: ["pessoa_id"]
+isOneToOne: false
+      referencedRelation: "pessoa"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "nfc_leitura_tag_id_fkey"
+      columns: ["tag_id"]
+isOneToOne: false
+      referencedRelation: "nfc_tag"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"nfc_tag": {
                   Row: {
                     "agregado_id": string,"atualizado_em": string,"criado_em": string,"criado_por": string | null,"id": string,"item_id": string,"sitio": string | null,"slug": string
@@ -433,14 +503,14 @@ isOneToOne: false
                   ]
                 },"nos_registo": {
                   Row: {
-                    "agregado_id": string,"atualizado_em": string,"criado_em": string,"criado_por": string | null,"data": string | null,"feito": boolean,"google_event_id": string | null,"id": string,"texto": string,"tipo": Database["public"]['Enums']["tipo_nos"]
+                    "agregado_id": string,"atualizado_em": string,"calendar_id": string | null,"criado_em": string,"criado_por": string | null,"data": string | null,"feito": boolean,"google_event_id": string | null,"id": string,"texto": string,"tipo": Database["public"]['Enums']["tipo_nos"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "agregado_id"?: string,"atualizado_em"?: string,"criado_em"?: string,"criado_por"?: string | null,"data"?: string | null,"feito"?: boolean,"google_event_id"?: string | null,"id"?: string,"texto": string,"tipo": Database["public"]['Enums']["tipo_nos"]
+                    "agregado_id"?: string,"atualizado_em"?: string,"calendar_id"?: string | null,"criado_em"?: string,"criado_por"?: string | null,"data"?: string | null,"feito"?: boolean,"google_event_id"?: string | null,"id"?: string,"texto": string,"tipo": Database["public"]['Enums']["tipo_nos"]
                   }
                   Update: {
-                    "agregado_id"?: string,"atualizado_em"?: string,"criado_em"?: string,"criado_por"?: string | null,"data"?: string | null,"feito"?: boolean,"google_event_id"?: string | null,"id"?: string,"texto"?: string,"tipo"?: Database["public"]['Enums']["tipo_nos"]
+                    "agregado_id"?: string,"atualizado_em"?: string,"calendar_id"?: string | null,"criado_em"?: string,"criado_por"?: string | null,"data"?: string | null,"feito"?: boolean,"google_event_id"?: string | null,"id"?: string,"texto"?: string,"tipo"?: Database["public"]['Enums']["tipo_nos"]
                   }
                   Relationships: [
                     {
@@ -452,6 +522,32 @@ isOneToOne: false
     },{
       foreignKeyName: "nos_registo_criado_por_fkey"
       columns: ["criado_por"]
+isOneToOne: false
+      referencedRelation: "pessoa"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notificacao_enviada": {
+                  Row: {
+                    "agregado_id": string,"chave": string,"criado_em": string,"id": string,"pessoa_id": string,"tipo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agregado_id": string,"chave": string,"criado_em"?: string,"id"?: string,"pessoa_id": string,"tipo": string
+                  }
+                  Update: {
+                    "agregado_id"?: string,"chave"?: string,"criado_em"?: string,"id"?: string,"pessoa_id"?: string,"tipo"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notificacao_enviada_agregado_id_fkey"
+      columns: ["agregado_id"]
+isOneToOne: false
+      referencedRelation: "agregado"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notificacao_enviada_pessoa_id_fkey"
+      columns: ["pessoa_id"]
 isOneToOne: false
       referencedRelation: "pessoa"
       referencedColumns: ["id"]
@@ -677,14 +773,14 @@ isOneToOne: false
                   ]
                 },"viagem": {
                   Row: {
-                    "agregado_id": string,"atualizado_em": string,"criado_em": string,"criado_por": string | null,"destino": string,"fim": string,"id": string,"inicio": string,"notas": string | null
+                    "agregado_id": string,"atualizado_em": string,"calendar_id": string | null,"criado_em": string,"criado_por": string | null,"destino": string,"fim": string,"google_event_id": string | null,"id": string,"inicio": string,"notas": string | null,"_ferias_acertar_pausa": undefined | null
                   }
-                  ComputedFields: never
+                  ComputedFields: "_ferias_acertar_pausa"
                   Insert: {
-                    "agregado_id"?: string,"atualizado_em"?: string,"criado_em"?: string,"criado_por"?: string | null,"destino": string,"fim": string,"id"?: string,"inicio": string,"notas"?: string | null
+                    "agregado_id"?: string,"atualizado_em"?: string,"calendar_id"?: string | null,"criado_em"?: string,"criado_por"?: string | null,"destino": string,"fim": string,"google_event_id"?: string | null,"id"?: string,"inicio": string,"notas"?: string | null
                   }
                   Update: {
-                    "agregado_id"?: string,"atualizado_em"?: string,"criado_em"?: string,"criado_por"?: string | null,"destino"?: string,"fim"?: string,"id"?: string,"inicio"?: string,"notas"?: string | null
+                    "agregado_id"?: string,"atualizado_em"?: string,"calendar_id"?: string | null,"criado_em"?: string,"criado_por"?: string | null,"destino"?: string,"fim"?: string,"google_event_id"?: string | null,"id"?: string,"inicio"?: string,"notas"?: string | null
                   }
                   Relationships: [
                     {
@@ -771,8 +867,94 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "configurar_agregado":
+            "_calendario_reavaliar":
+{ Args: { "p_agregado_id": string }; Returns: undefined
+                           },
+"_ferias_acertar_pausa":
+{ Args: { "p_viagem": Omit<Database["public"]['Tables']["viagem"]['Row'], Database["public"]['Tables']["viagem"]['ComputedFields']> }; Returns: undefined
+                           },
+"acordar_calendario":
+{ Args: { "p_acao"?: string }; Returns: undefined
+                           },
+"acordar_funcao":
+{ Args: { "p_corpo": Json,"p_funcao": string }; Returns: undefined
+                           },
+"calendario_aplicar":
+{ Args: { "p_agregado_id": string,"p_alteracoes": Json }; Returns: undefined
+                           },
+"calendario_reclamar":
+{ Args: { "p_limite"?: number }; Returns: {
+              "agregado_id": string,
+"calendar_id": string | null,
+"criado_em": string,
+"erro": string | null,
+"google_event_id": string | null,
+"id": number,
+"item_id": string,
+"op": string,
+"tabela": string,
+"tentativas": number
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "calendario_fila"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"configurar_agregado":
 { Args: { "p_bebe_nascimento"?: string,"p_email_nuno": string,"p_email_rita": string,"p_nome": string }; Returns: string
+                           },
+"desfazer_conclusao":
+{ Args: { "p_conclusao_id": string }; Returns: {
+              "adiado_para": string | null,
+"agregado_id": string,
+"aparece_hoje": boolean,
+"arquivado": boolean,
+"atualizado_em": string,
+"calendar_id": string | null,
+"categoria": string | null,
+"criado_em": string,
+"criado_por": string | null,
+"data_inicio": string | null,
+"debito_direto": boolean,
+"duracao_min": number | null,
+"essencial": boolean,
+"etiquetas": (string)[],
+"foto_fatura_path": string | null,
+"google_event_id": string | null,
+"hora": string | null,
+"icone": string | null,
+"id": string,
+"janela_dias": number,
+"link_pagamento": string | null,
+"local": string | null,
+"mb_entidade": string | null,
+"mb_referencia": string | null,
+"modo": Database["public"]['Enums']["modo_data"],
+"notas": string | null,
+"para_calendario": boolean,
+"periodicidade": Database["public"]['Enums']["periodicidade"],
+"proxima_data": string | null,
+"proximo_quem": Database["public"]['Enums']["chave_pessoa"] | null,
+"quem": Database["public"]['Enums']["quem"],
+"rrule": string | null,
+"tipo": Database["public"]['Enums']["tipo_item"],
+"titulo": string,
+"valor": number | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "item"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"espaco_fotos":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"estado_calendarios":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "casa": boolean,"chave": Database["public"]['Enums']["chave_pessoa"],"email": string,"erro": string,"ligado": boolean,"ultima_sync": string
+            }[]
                            },
 "hook_antes_criar_utilizador":
 { Args: { "event": Json }; Returns: Json
@@ -783,21 +965,53 @@ isOneToOne: false
 "minha_pessoa_id":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
-"tratar_item":
-{ Args: { "p_esperado_adiado_para": string | null,"p_esperado_proxima_data": string | null,"p_item_id": string,"p_nova_proxima_data": string | null,"p_novo_proximo_quem": Database["public"]["Enums"]["chave_pessoa"] | null,"p_origem"?: Database["public"]["Enums"]["origem_conclusao"] }; Returns: Database["public"]["Tables"]["conclusao"]["Row"]
-                           },
-"espaco_fotos":
-{ Args: Record<PropertyKey, never>; Returns: number
-                           },
-"estado_calendarios":
-{ Args: Record<PropertyKey, never>; Returns: { "chave": Database["public"]["Enums"]["chave_pessoa"],"ligado": boolean,"email": string | null,"erro": string | null,"casa": boolean,"ultima_sync": string | null }[]
-                           },
 "pedir_sincronizacao":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
-"desfazer_conclusao":
-{ Args: { "p_conclusao_id": string }; Returns: Database["public"]["Tables"]["item"]["Row"]
-                           }
+"tratar_item":
+{ Args: { "p_esperado_adiado_para": string,"p_esperado_proxima_data": string,"p_item_id": string,"p_nova_proxima_data": string,"p_novo_proximo_quem": Database["public"]['Enums']["chave_pessoa"],"p_origem"?: Database["public"]['Enums']["origem_conclusao"] }; Returns: {
+              "agregado_id": string,
+"anterior_adiado_para": string | null,
+"anterior_proxima_data": string | null,
+"anterior_proximo_quem": Database["public"]['Enums']["chave_pessoa"] | null,
+"atualizado_em": string,
+"criado_em": string,
+"criado_por": string | null,
+"desfeita": boolean,
+"feita_em": string,
+"feita_por": string | null,
+"id": string,
+"item_id": string,
+"origem": Database["public"]['Enums']["origem_conclusao"]
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "conclusao"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"tratar_item_servidor":
+{ Args: { "p_esperado_adiado_para": string,"p_esperado_proxima_data": string,"p_item_id": string,"p_nova_proxima_data": string,"p_novo_proximo_quem": Database["public"]['Enums']["chave_pessoa"],"p_origem": Database["public"]['Enums']["origem_conclusao"],"p_pessoa_id": string }; Returns: {
+              "agregado_id": string,
+"anterior_adiado_para": string | null,
+"anterior_proxima_data": string | null,
+"anterior_proximo_quem": Database["public"]['Enums']["chave_pessoa"] | null,
+"atualizado_em": string,
+"criado_em": string,
+"criado_por": string | null,
+"desfeita": boolean,
+"feita_em": string,
+"feita_por": string | null,
+"id": string,
+"item_id": string,
+"origem": Database["public"]['Enums']["origem_conclusao"]
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "conclusao"
+        isOneToOne: true
+        isSetofReturn: false
+      } }
           }
           Enums: {
             "chave_pessoa": "nuno"|"rita","faixa_bebe": "0-3"|"3-6"|"6-9"|"9-12","modelo_mala": "base"|"bebe","modo_data": "fixa"|"depois_feita","origem_conclusao": "app"|"nfc"|"debito_direto","periodicidade": "unica"|"semanal"|"mensal"|"trimestral"|"semestral"|"anual"|"personalizada","quem": "nuno"|"rita"|"qualquer"|"ambos"|"alternar","seccao_compra": "fruta"|"legumes"|"padaria"|"laticinios"|"talho_peixe"|"mercearia"|"congelados"|"limpeza"|"higiene"|"bebe"|"outros","tipo_bebe_registo": "mamada"|"fralda"|"sono","tipo_casa": "garantia"|"contrato"|"manual"|"contacto"|"codigo","tipo_guardado": "link"|"ideia"|"presente","tipo_item": "tarefa"|"conta"|"agendamento","tipo_nos": "decisao"|"conversa"|"data_especial","tipo_pausa": "bebe"|"ferias","valor_opiniao": "repetir"|"talvez"|"nao"
@@ -914,7 +1128,11 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "public": {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
           Enums: {
             "chave_pessoa": ["nuno", "rita"],"faixa_bebe": ["0-3", "3-6", "6-9", "9-12"],"modelo_mala": ["base", "bebe"],"modo_data": ["fixa", "depois_feita"],"origem_conclusao": ["app", "nfc", "debito_direto"],"periodicidade": ["unica", "semanal", "mensal", "trimestral", "semestral", "anual", "personalizada"],"quem": ["nuno", "rita", "qualquer", "ambos", "alternar"],"seccao_compra": ["fruta", "legumes", "padaria", "laticinios", "talho_peixe", "mercearia", "congelados", "limpeza", "higiene", "bebe", "outros"],"tipo_bebe_registo": ["mamada", "fralda", "sono"],"tipo_casa": ["garantia", "contrato", "manual", "contacto", "codigo"],"tipo_guardado": ["link", "ideia", "presente"],"tipo_item": ["tarefa", "conta", "agendamento"],"tipo_nos": ["decisao", "conversa", "data_especial"],"tipo_pausa": ["bebe", "ferias"],"valor_opiniao": ["repetir", "talvez", "nao"]
           }

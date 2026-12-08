@@ -12,6 +12,14 @@ import { useCalendariosSupabase } from './calendariosSupabase'
 import { useReceitasSupabase } from './receitasSupabase'
 import { useBebeSupabase } from './bebeSupabase'
 import { useFotosSupabase } from './fotosSupabase'
+import {
+  useAutocolantesSupabase,
+  useCasaSupabase,
+  useFeriasSupabase,
+  useGuardadosSupabase,
+  useNosSupabase,
+} from './modulosSupabase'
+import { useNotificacoesSupabase } from './notificacoesSupabase'
 import type { Conclusao, Dados, Item } from './tipos'
 
 const CAMPOS_CONCLUSAO =
@@ -146,6 +154,12 @@ export function DadosSupabase({ children }: { children: ReactNode }) {
   const receitas = useReceitasSupabase(ativo, eu, chavePorId)
   const bebe = useBebeSupabase(ativo, eu?.agregado_id ?? null)
   const fotos = useFotosSupabase(eu?.agregado_id ?? null)
+  const ferias = useFeriasSupabase(ativo, eu?.agregado_id ?? null)
+  const guardados = useGuardadosSupabase(ativo)
+  const casa = useCasaSupabase(ativo)
+  const nos = useNosSupabase(ativo)
+  const notificacoes = useNotificacoesSupabase(ativo, eu?.id ?? null)
+  const autocolantes = useAutocolantesSupabase(ativo, eu?.id ?? null)
 
   const valor = useMemo<Dados>(() => {
     const recarregar = (...chaves: string[]) =>
@@ -166,11 +180,11 @@ export function DadosSupabase({ children }: { children: ReactNode }) {
       pausas: pausas.data ?? [],
       subpassos: subpassos.data ?? [],
       nfc: nfc.data ?? [],
-      tratar: async (item) => {
+      tratar: async (item, origem = 'app') => {
         // Otimista: o cartão sai logo; se o servidor recusar, volta ao recarregar.
         mexerItem(item.id, tratarMotor(item, { quem: meu, agora: new Date() }).item)
         try {
-          const c = await tratarNoServidor(supabase, item, meu)
+          const c = await tratarNoServidor(supabase, item, meu, { origem })
           return paraMotor(c)
         } finally {
           void recarregar('itens', 'conclusoes')
@@ -230,11 +244,29 @@ export function DadosSupabase({ children }: { children: ReactNode }) {
         falhou(error)
         await recarregar('subpassos')
       },
+      ligarModoBebe: async (inicio, fim) => {
+        // Uma só pausa do Modo bebé: a nova substitui a anterior.
+        const { error: e1 } = await supabase
+          .from('pausa')
+          .update({ ativa: false })
+          .eq('tipo', 'bebe')
+          .eq('ativa', true)
+        falhou(e1)
+        const { error } = await supabase.from('pausa').insert({ tipo: 'bebe', inicio, fim })
+        falhou(error)
+        await recarregar('pausas')
+      },
       compras,
       calendarios,
       receitas,
       bebe,
       fotos,
+      ferias,
+      guardados,
+      casa,
+      nos,
+      notificacoes,
+      autocolantes,
     }
     // paraMotor depende só de chavePorId
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -255,6 +287,12 @@ export function DadosSupabase({ children }: { children: ReactNode }) {
     receitas,
     bebe,
     fotos,
+    ferias,
+    guardados,
+    casa,
+    nos,
+    notificacoes,
+    autocolantes,
   ])
 
   return <ContextoDados.Provider value={valor}>{children}</ContextoDados.Provider>

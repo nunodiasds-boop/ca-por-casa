@@ -35,12 +35,20 @@ export default defineConfig({
         background_color: '#F4F6F1',
         theme_color: '#F4F6F1',
         categories: ['lifestyle', 'productivity'],
+        // Partilhar do telemóvel para a app (secções 7.4 e 7.7): abre /partilhar?title&text&url.
+        share_target: {
+          action: '/partilhar',
+          method: 'GET',
+          params: { title: 'title', text: 'text', url: 'url' },
+        },
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/auth\//, /^\/privacidade/],
         cleanupOutdatedCaches: true,
+        // Notificações Web Push (secção 9): handlers de push e notificationclick.
+        importScripts: ['/push-sw.js'],
       },
       devOptions: { enabled: false },
     }),

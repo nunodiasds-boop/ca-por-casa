@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { ChevronRight, FlaskConical } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { Pagina } from '@/components/Pagina'
 import { MODULOS_MAIS } from './modulos'
 
@@ -22,15 +22,6 @@ export function Mais() {
           </li>
         ))}
       </ul>
-      {/* Demonstração com dados fictícios durante o sprint; sai no Dia 7. */}
-      <Link
-        to="/demo"
-        className="rounded-cartao border-line text-muted mt-6 flex min-h-14 items-center gap-3 border border-dashed px-4 text-[15px] font-semibold"
-      >
-        <FlaskConical className="size-5" aria-hidden />
-        <span className="flex-1">Demonstração (dados fictícios)</span>
-        <ChevronRight className="size-5" aria-hidden />
-      </Link>
     </Pagina>
   )
 }

@@ -263,6 +263,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"copia_seguranca": {
+                  Row: {
+                    "agregado_id": string,"atualizado_em": string,"criado_em": string,"criado_por": string | null,"execucao_url": string | null,"feita_em": string,"id": string,"tipo": Database["public"]['Enums']["tipo_copia"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agregado_id": string,"atualizado_em"?: string,"criado_em"?: string,"criado_por"?: string | null,"execucao_url"?: string | null,"feita_em"?: string,"id"?: string,"tipo": Database["public"]['Enums']["tipo_copia"]
+                  }
+                  Update: {
+                    "agregado_id"?: string,"atualizado_em"?: string,"criado_em"?: string,"criado_por"?: string | null,"execucao_url"?: string | null,"feita_em"?: string,"id"?: string,"tipo"?: Database["public"]['Enums']["tipo_copia"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "copia_seguranca_agregado_id_fkey"
+      columns: ["agregado_id"]
+isOneToOne: false
+      referencedRelation: "agregado"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "copia_seguranca_criado_por_fkey"
+      columns: ["criado_por"]
+isOneToOne: false
+      referencedRelation: "pessoa"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"google_conta": {
                   Row: {
                     "agregado_id": string,"atualizado_em": string,"calendar_id_pessoal": string | null,"casa_calendar_id": string | null,"criado_em": string,"criado_por": string | null,"email": string | null,"erro": string | null,"id": string,"pessoa_id": string,"refresh_token_cifrado": string | null,"sync_token": string | null,"ultima_sync": string | null
@@ -956,6 +982,9 @@ isOneToOne: false
               "casa": boolean,"chave": Database["public"]['Enums']["chave_pessoa"],"email": string,"erro": string,"ligado": boolean,"ultima_sync": string
             }[]
                            },
+"fotos_orfas":
+{ Args: { "idade"?: string }; Returns: string[]
+                           },
 "hook_antes_criar_utilizador":
 { Args: { "event": Json }; Returns: Json
                            },
@@ -967,6 +996,9 @@ isOneToOne: false
                            },
 "pedir_sincronizacao":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"registar_copia_seguranca":
+{ Args: { "p_tipo": Database["public"]['Enums']["tipo_copia"],"p_url"?: string }; Returns: undefined
                            },
 "tratar_item":
 { Args: { "p_esperado_adiado_para": string,"p_esperado_proxima_data": string,"p_item_id": string,"p_nova_proxima_data": string,"p_novo_proximo_quem": Database["public"]['Enums']["chave_pessoa"],"p_origem"?: Database["public"]['Enums']["origem_conclusao"] }; Returns: {
@@ -1014,7 +1046,7 @@ isOneToOne: false
       } }
           }
           Enums: {
-            "chave_pessoa": "nuno"|"rita","faixa_bebe": "0-3"|"3-6"|"6-9"|"9-12","modelo_mala": "base"|"bebe","modo_data": "fixa"|"depois_feita","origem_conclusao": "app"|"nfc"|"debito_direto","periodicidade": "unica"|"semanal"|"mensal"|"trimestral"|"semestral"|"anual"|"personalizada","quem": "nuno"|"rita"|"qualquer"|"ambos"|"alternar","seccao_compra": "fruta"|"legumes"|"padaria"|"laticinios"|"talho_peixe"|"mercearia"|"congelados"|"limpeza"|"higiene"|"bebe"|"outros","tipo_bebe_registo": "mamada"|"fralda"|"sono","tipo_casa": "garantia"|"contrato"|"manual"|"contacto"|"codigo","tipo_guardado": "link"|"ideia"|"presente","tipo_item": "tarefa"|"conta"|"agendamento","tipo_nos": "decisao"|"conversa"|"data_especial","tipo_pausa": "bebe"|"ferias","valor_opiniao": "repetir"|"talvez"|"nao"
+            "chave_pessoa": "nuno"|"rita","faixa_bebe": "0-3"|"3-6"|"6-9"|"9-12","modelo_mala": "base"|"bebe","modo_data": "fixa"|"depois_feita","origem_conclusao": "app"|"nfc"|"debito_direto","periodicidade": "unica"|"semanal"|"mensal"|"trimestral"|"semestral"|"anual"|"personalizada","quem": "nuno"|"rita"|"qualquer"|"ambos"|"alternar","seccao_compra": "fruta"|"legumes"|"padaria"|"laticinios"|"talho_peixe"|"mercearia"|"congelados"|"limpeza"|"higiene"|"bebe"|"outros","tipo_bebe_registo": "mamada"|"fralda"|"sono","tipo_casa": "garantia"|"contrato"|"manual"|"contacto"|"codigo","tipo_copia": "base"|"fotos","tipo_guardado": "link"|"ideia"|"presente","tipo_item": "tarefa"|"conta"|"agendamento","tipo_nos": "decisao"|"conversa"|"data_especial","tipo_pausa": "bebe"|"ferias","valor_opiniao": "repetir"|"talvez"|"nao"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1134,7 +1166,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "chave_pessoa": ["nuno", "rita"],"faixa_bebe": ["0-3", "3-6", "6-9", "9-12"],"modelo_mala": ["base", "bebe"],"modo_data": ["fixa", "depois_feita"],"origem_conclusao": ["app", "nfc", "debito_direto"],"periodicidade": ["unica", "semanal", "mensal", "trimestral", "semestral", "anual", "personalizada"],"quem": ["nuno", "rita", "qualquer", "ambos", "alternar"],"seccao_compra": ["fruta", "legumes", "padaria", "laticinios", "talho_peixe", "mercearia", "congelados", "limpeza", "higiene", "bebe", "outros"],"tipo_bebe_registo": ["mamada", "fralda", "sono"],"tipo_casa": ["garantia", "contrato", "manual", "contacto", "codigo"],"tipo_guardado": ["link", "ideia", "presente"],"tipo_item": ["tarefa", "conta", "agendamento"],"tipo_nos": ["decisao", "conversa", "data_especial"],"tipo_pausa": ["bebe", "ferias"],"valor_opiniao": ["repetir", "talvez", "nao"]
+            "chave_pessoa": ["nuno", "rita"],"faixa_bebe": ["0-3", "3-6", "6-9", "9-12"],"modelo_mala": ["base", "bebe"],"modo_data": ["fixa", "depois_feita"],"origem_conclusao": ["app", "nfc", "debito_direto"],"periodicidade": ["unica", "semanal", "mensal", "trimestral", "semestral", "anual", "personalizada"],"quem": ["nuno", "rita", "qualquer", "ambos", "alternar"],"seccao_compra": ["fruta", "legumes", "padaria", "laticinios", "talho_peixe", "mercearia", "congelados", "limpeza", "higiene", "bebe", "outros"],"tipo_bebe_registo": ["mamada", "fralda", "sono"],"tipo_casa": ["garantia", "contrato", "manual", "contacto", "codigo"],"tipo_copia": ["base", "fotos"],"tipo_guardado": ["link", "ideia", "presente"],"tipo_item": ["tarefa", "conta", "agendamento"],"tipo_nos": ["decisao", "conversa", "data_especial"],"tipo_pausa": ["bebe", "ferias"],"valor_opiniao": ["repetir", "talvez", "nao"]
           }
         }
 } as const

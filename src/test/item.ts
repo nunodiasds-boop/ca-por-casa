@@ -1,0 +1,43 @@
+import type { Item } from '@/core/dados/tipos'
+
+/** Item completo para os testes, com os valores por defeito da base de dados. */
+export function itemTeste(id: string, titulo: string, campos: Partial<Item>): Item {
+  return {
+    id,
+    titulo,
+    tipo: 'tarefa',
+    notas: null,
+    icone: null,
+    categoria: null,
+    etiquetas: [],
+    quem: 'qualquer',
+    proximo_quem: null,
+    essencial: false,
+    periodicidade: 'unica',
+    rrule: null,
+    modo: 'fixa',
+    janela_dias: 0,
+    data_inicio: null,
+    proxima_data: null,
+    hora: null,
+    duracao_min: null,
+    adiado_para: null,
+    aparece_hoje: true,
+    local: null,
+    valor: null,
+    mb_entidade: null,
+    mb_referencia: null,
+    link_pagamento: null,
+    debito_direto: false,
+    foto_fatura_path: null,
+    para_calendario: false,
+    google_event_id: null,
+    calendar_id: null,
+    arquivado: false,
+    agregado_id: 'teste',
+    criado_em: '2026-11-01T10:00:00Z',
+    atualizado_em: '2026-11-01T10:00:00Z',
+    criado_por: null,
+    ...campos,
+  }
+}

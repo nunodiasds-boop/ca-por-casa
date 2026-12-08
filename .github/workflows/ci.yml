@@ -44,3 +44,30 @@ jobs:
           supabase db start
           supabase db reset
           supabase db lint --level error
+
+  # Secção 13: Playwright nos 3 fluxos (tratar, escrita livre, compras sem rede) e
+  # revisão de acessibilidade nos 8 temas, contra o Supabase local.
+  ponta-a-ponta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID: ci
+      SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET: ci
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Supabase local
+        run: pnpm exec supabase start -x studio,imgproxy,mailpit,postgres-meta,edge-runtime,logflare,vector,supavisor
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright
+          path: test-results
+          retention-days: 7

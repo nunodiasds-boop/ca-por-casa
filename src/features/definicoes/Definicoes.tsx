@@ -12,6 +12,7 @@ import { supabase } from '@/core/supabase/cliente'
 import { Pausas } from './Pausas'
 import { Notificacoes } from './Notificacoes'
 import { AutocolantesNfc } from './AutocolantesNfc'
+import { CopiaSeguranca } from './CopiaSeguranca'
 import { OPCIONAIS } from '@/core/funcionalidades'
 
 /** Limite do plano gratuito do Supabase Storage (secção 10). */
@@ -147,6 +148,8 @@ export function Definicoes() {
           </Button>
         </div>
       </Seccao>
+
+      <CopiaSeguranca />
     </Pagina>
   )
 }

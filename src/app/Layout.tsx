@@ -32,8 +32,7 @@ export function Layout() {
         <BarraInferior caminho={pathname} />
         <AvisoAtualizacao />
       </div>
-      {/* Na demonstração, as folhas vêm dos dados fictícios (FonteDemo). */}
-      {!pathname.startsWith('/demo') && <Folhas />}
+      <Folhas />
     </DadosSupabase>
   )
 }

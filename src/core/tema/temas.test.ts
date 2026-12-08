@@ -41,6 +41,10 @@ describe('temas', () => {
       [c.acc, c.soft],
       [c.warn, c.bg],
       [c.warn, c.surf],
+      [c.warn, c.soft],
+      [c.muted, c.soft],
+      // Botão "aviso" (Apagar): texto surf sobre warn (branco no Noite dava 2,4:1).
+      [c.surf, c.warn],
     ]
     for (const [a, b] of pares)
       expect(contraste(a, b), `${a} sobre ${b}`).toBeGreaterThanOrEqual(4.5)

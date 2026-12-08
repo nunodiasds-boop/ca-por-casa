@@ -13,7 +13,6 @@ import { Guardados } from '@/features/guardados/Guardados'
 import { Casa } from '@/features/casa/Casa'
 import { Nos } from '@/features/nos/Nos'
 import { Definicoes } from '@/features/definicoes/Definicoes'
-import { Demo } from '@/features/demo/Demo'
 import { Partilhar } from '@/features/partilhar/Partilhar'
 import { OPCIONAIS } from '@/core/funcionalidades'
 import { TratarAutocolante } from '@/features/nfc/TratarAutocolante'
@@ -39,8 +38,6 @@ export const router = createBrowserRouter([
       { path: 'partilhar', element: <Partilhar /> },
       // Autocolantes NFC (forma B): opcional após rollout, ver src/core/funcionalidades.ts.
       ...(OPCIONAIS.nfc ? [{ path: 't/:slug', element: <TratarAutocolante /> }] : []),
-      // Demonstração com dados fictícios durante o sprint; sai no Dia 7.
-      { path: 'demo', element: <Demo /> },
       { path: '*', element: <Hoje /> },
     ],
   },

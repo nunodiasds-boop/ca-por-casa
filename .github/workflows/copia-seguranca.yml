@@ -1,0 +1,111 @@
+name: Cópia de segurança
+
+# Secção 15: todos os dias às 03:00 de Lisboa, cópia da base (pg_dump) guardada como artefacto
+# privado durante 30 dias. Ao domingo (ou com "fotos" ligado) copia também o bucket "fotos" e
+# depois apaga as fotografias órfãs com mais de 7 dias.
+# O cron do GitHub é em UTC: as duas entradas cobrem a hora de inverno e a de verão, e o passo
+# "Hora" só deixa seguir a que corresponde às 03:00 de Lisboa nesse dia.
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      fotos:
+        description: Copiar também as fotografias
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: copia-seguranca
+  cancel-in-progress: false
+
+jobs:
+  copia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      EXECUCAO_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Hora
+        id: hora
+        env:
+          CRON: ${{ github.event.schedule }}
+          FOTOS_PEDIDAS: ${{ inputs.fotos }}
+        run: |
+          desvio=$(TZ=Europe/Lisbon date +%z)
+          dia=$(TZ=Europe/Lisbon date +%F)
+          semana=$(TZ=Europe/Lisbon date +%u)
+          correr=true
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            if [ "$desvio" = "+0000" ] && [ "$CRON" != "0 3 * * *" ]; then correr=false; fi
+            if [ "$desvio" = "+0100" ] && [ "$CRON" != "0 2 * * *" ]; then correr=false; fi
+          fi
+          fotos=false
+          if [ "$FOTOS_PEDIDAS" = true ] || { [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$semana" = 7 ]; }; then fotos=true; fi
+          echo "correr=$correr" >> "$GITHUB_OUTPUT"
+          echo "fotos=$fotos" >> "$GITHUB_OUTPUT"
+          echo "dia=$dia" >> "$GITHUB_OUTPUT"
+          echo "Lisboa $desvio, cron '$CRON', correr=$correr, fotos=$fotos"
+
+      - if: steps.hora.outputs.correr == 'true'
+        uses: actions/checkout@v5
+
+      - if: steps.hora.outputs.correr == 'true'
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Cópia da base
+        if: steps.hora.outputs.correr == 'true'
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          mkdir -p copia
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f copia/papeis.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f copia/esquema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f copia/dados.sql --use-copy --data-only
+          tar -czf "base-${{ steps.hora.outputs.dia }}.tar.gz" -C copia .
+          ls -la copia
+
+      - if: steps.hora.outputs.correr == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: base-${{ steps.hora.outputs.dia }}-${{ github.run_id }}
+          path: base-${{ steps.hora.outputs.dia }}.tar.gz
+          retention-days: 30
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Registar a cópia da base
+        if: steps.hora.outputs.correr == 'true'
+        run: node scripts/copia-seguranca.mjs registar base "$EXECUCAO_URL"
+
+      - name: Cópia das fotografias
+        if: steps.hora.outputs.correr == 'true' && steps.hora.outputs.fotos == 'true'
+        run: |
+          node scripts/copia-seguranca.mjs fotos fotos
+          mkdir -p fotos
+          tar -czf "fotos-${{ steps.hora.outputs.dia }}.tar.gz" -C fotos .
+
+      - if: steps.hora.outputs.correr == 'true' && steps.hora.outputs.fotos == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fotos-${{ steps.hora.outputs.dia }}-${{ github.run_id }}
+          path: fotos-${{ steps.hora.outputs.dia }}.tar.gz
+          retention-days: 30
+          if-no-files-found: error
+          compression-level: 0
+
+      # Só depois de as fotografias estarem copiadas.
+      - name: Limpar fotografias órfãs e registar
+        if: steps.hora.outputs.correr == 'true' && steps.hora.outputs.fotos == 'true'
+        run: |
+          node scripts/copia-seguranca.mjs limpar
+          node scripts/copia-seguranca.mjs registar fotos "$EXECUCAO_URL"

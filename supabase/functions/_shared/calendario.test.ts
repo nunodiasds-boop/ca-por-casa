@@ -4,11 +4,15 @@ import {
   agendamentoDe,
   categoriaDe,
   destinoDe,
+  dataEspecialVai,
   eventoDe,
+  eventoDeDataEspecial,
+  eventoDeViagem,
   idDoEvento,
   planoSync,
   somarMinutos,
   vaiParaCalendario,
+  viagemVai,
   type ItemCal,
 } from './calendario'
 
@@ -217,6 +221,11 @@ describe('planoSync', () => {
           start: { date: '2026-12-08' },
           extendedProperties: { private: { cpcItemId: 'x' } },
         },
+        {
+          id: 'viagem',
+          start: { date: '2026-12-20' },
+          extendedProperties: { private: { cpcViagemId: 'v' } },
+        },
       ],
       new Map(),
       casa,
@@ -267,5 +276,47 @@ describe('planoSync', () => {
       hoje,
     )
     expect(mudou).toMatchObject([{ acao: 'atualizar', item_id: 'i1', proxima_data: '2026-12-13' }])
+  })
+})
+
+describe('Dia 6: viagens e datas especiais no «Casa»', () => {
+  const v = {
+    id: 'v1',
+    destino: 'Açores',
+    inicio: '2027-03-01',
+    fim: '2027-03-08',
+    notas: 'Voo às 7h',
+    google_event_id: null,
+    calendar_id: null,
+  }
+  it('viagem: dia inteiro do primeiro ao último dia (fim exclusivo)', () => {
+    const ev = eventoDeViagem(v)
+    expect(ev.summary).toBe('Férias · Açores')
+    expect(ev.start).toEqual({ date: '2027-03-01' })
+    expect(ev.end).toEqual({ date: '2027-03-09' })
+    expect(ev.description).toBe('Voo às 7h\nCriado no Cá por Casa')
+    expect(ev.extendedProperties?.private?.cpcViagemId).toBe('v1')
+  })
+  it('viagem só vai com os interruptores Férias e «Casa» ligados', () => {
+    expect(viagemVai(v, INTERRUPTORES_POR_DEFEITO)).toBe(true)
+    expect(viagemVai(v, { ...INTERRUPTORES_POR_DEFEITO, ferias: false })).toBe(false)
+    expect(viagemVai(v, { ...INTERRUPTORES_POR_DEFEITO, casa: false })).toBe(false)
+  })
+  it('data especial: repete todos os anos; decisões e conversas não vão', () => {
+    const n = {
+      id: 'n1',
+      tipo: 'data_especial' as const,
+      texto: 'Aniversário de casamento',
+      data: '2020-06-12',
+      google_event_id: null,
+      calendar_id: null,
+    }
+    const ev = eventoDeDataEspecial(n)
+    expect(ev.recurrence).toEqual(['RRULE:FREQ=YEARLY'])
+    expect(ev.start).toEqual({ date: '2020-06-12' })
+    expect(ev.end).toEqual({ date: '2020-06-13' })
+    expect(dataEspecialVai(n, INTERRUPTORES_POR_DEFEITO)).toBe(true)
+    expect(dataEspecialVai({ ...n, tipo: 'decisao' }, INTERRUPTORES_POR_DEFEITO)).toBe(false)
+    expect(dataEspecialVai({ ...n, data: null }, INTERRUPTORES_POR_DEFEITO)).toBe(false)
   })
 })

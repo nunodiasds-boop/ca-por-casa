@@ -28,12 +28,13 @@ export async function tratarNoServidor(
   { agora = new Date(), origem = 'app' as Origem } = {},
 ) {
   const r = tratar(item, { quem, agora, origem })
+  // A função aceita null nestes argumentos; o gerador de tipos (CLI 3) marca-os como obrigatórios.
   const { data, error } = await supabase.rpc('tratar_item', {
     p_item_id: item.id,
-    p_esperado_proxima_data: item.proxima_data,
-    p_esperado_adiado_para: item.adiado_para,
-    p_nova_proxima_data: r.item.proxima_data,
-    p_novo_proximo_quem: r.item.proximo_quem,
+    p_esperado_proxima_data: item.proxima_data as string,
+    p_esperado_adiado_para: item.adiado_para as string,
+    p_nova_proxima_data: r.item.proxima_data as string,
+    p_novo_proximo_quem: r.item.proximo_quem as ChavePessoa,
     p_origem: origem,
   })
   erro(error)

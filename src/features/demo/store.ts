@@ -34,7 +34,21 @@ import type {
 } from '@/core/dados/tipos'
 import { gerarDemo, itemDemo } from './dados'
 
-export type EcraDemo = 'hoje' | 'tarefas' | 'compras' | 'agenda' | 'receitas' | 'bebe' | 'motor'
+export type EcraDemo =
+  | 'hoje'
+  | 'tarefas'
+  | 'compras'
+  | 'agenda'
+  | 'receitas'
+  | 'bebe'
+  | 'ferias'
+  | 'guardados'
+  | 'casa'
+  | 'nos'
+  | 'definicoes'
+  | 'partilhar'
+  | 'nfc'
+  | 'motor'
 
 interface EstadoDemo {
   itens: Item[]
@@ -65,7 +79,7 @@ interface EstadoDemo {
   simulado: string | null
   definirAgora: (hoje: string, hora: string) => void
   definirEcra: (e: EcraDemo) => void
-  tratar: (id: string, quem: ChavePessoa) => Conclusao
+  tratar: (id: string, quem: ChavePessoa, origem?: Origem) => Conclusao
   desfazer: (conclusaoId: string) => void
   adiar: (id: string, dias: number) => void
   ligarPausa: (dias: number) => void
@@ -175,9 +189,9 @@ export const useDemo = create<EstadoDemo>()(
         set({ hoje, hora, ...correrDebitos(s.itens, s.conclusoes, agoraDe({ hoje, hora })) })
       },
       definirEcra: (ecra) => set({ ecra }),
-      tratar: (id, quem) => {
+      tratar: (id, quem, origem = 'app') => {
         const s = get()
-        const r = aplicarTratar(s.itens, s.conclusoes, id, quem, agoraDe(s), 'app')
+        const r = aplicarTratar(s.itens, s.conclusoes, id, quem, agoraDe(s), origem)
         set({ itens: r.itens, conclusoes: r.conclusoes })
         return r.conclusao
       },

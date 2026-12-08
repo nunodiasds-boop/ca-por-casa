@@ -41,7 +41,7 @@ export function novaLinha(novo: NovoCompra, id: string, agora: string): CompraIt
     frequente: false,
     riscado: false,
     na_lista: true,
-    origem_receita_id: null,
+    origem_receita_id: novo.origem_receita_id ?? null,
     agregado_id: '',
     criado_em: agora,
     atualizado_em: agora,
@@ -87,6 +87,51 @@ export function opsLimparRiscados(linhas: CompraItem[]): Operacao[] {
         : { tipo: 'apagar', id: l.id },
     )
 }
+
+/**
+ * "Ingredientes para as compras" (secção 7.4): cada ingrediente entra na lista com a receita
+ * de origem (aparece em "Receitas · nome"). O que já está na lista por comprar não se repete.
+ */
+export function opsIngredientes(
+  linhas: CompraItem[],
+  receitaId: string,
+  ingredientes: string[],
+  novoId: () => string,
+  agora: string,
+): Operacao[] {
+  const jaNaLista = new Set(
+    linhas.filter((l) => l.na_lista && !l.riscado).map((l) => normal(l.nome)),
+  )
+  const ops: Operacao[] = []
+  for (const texto of ingredientes) {
+    const n = normal(texto)
+    if (!n || jaNaLista.has(n)) continue
+    jaNaLista.add(n)
+    ops.push({
+      tipo: 'inserir',
+      linha: novaLinha(
+        { nome: texto, seccao: 'outros', origem_receita_id: receitaId },
+        novoId(),
+        agora,
+      ),
+    })
+  }
+  return ops
+}
+
+/** Os ingredientes desta receita estão na lista. */
+export const ingredientesNasCompras = (linhas: CompraItem[], receitaId: string) =>
+  linhas.some((l) => l.na_lista && l.origem_receita_id === receitaId)
+
+/** Tirar os ingredientes da receita da lista (o botão alterna). */
+export const opsTirarIngredientes = (linhas: CompraItem[], receitaId: string): Operacao[] =>
+  linhas
+    .filter((l) => l.na_lista && l.origem_receita_id === receitaId)
+    .map((l) =>
+      l.frequente
+        ? { tipo: 'atualizar', id: l.id, campos: { na_lista: false, riscado: false } }
+        : { tipo: 'apagar', id: l.id },
+    )
 
 /** Junta atualizações seguidas ao mesmo item, para a fila não crescer sem rede. */
 export function juntar(fila: Operacao[], op: Operacao): Operacao[] {

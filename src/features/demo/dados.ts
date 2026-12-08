@@ -9,7 +9,18 @@ import {
   type DataLocal,
 } from '@/core/recorrencia'
 import { novaLinha } from '@/core/offline/compras'
-import type { CompraItem, Conclusao, Item, NfcTag, Subpasso } from '@/core/dados/tipos'
+import type {
+  Atividade,
+  CompraItem,
+  Conclusao,
+  Item,
+  Marco,
+  NfcTag,
+  Receita,
+  Registo,
+  Subpasso,
+  Vacina,
+} from '@/core/dados/tipos'
 
 /** Dados fictícios para a demonstração (secção 18 e alguns extra). Nada disto vai para a base de dados. */
 export interface DadosDemo {
@@ -18,6 +29,13 @@ export interface DadosDemo {
   subpassos: Subpasso[]
   nfc: NfcTag[]
   compras: CompraItem[]
+  receitas: Receita[]
+  /** Data prevista de nascimento (fictícia: daqui a 6 semanas). */
+  nascimento: DataLocal
+  atividades: Atividade[]
+  marcos: Marco[]
+  vacinas: Vacina[]
+  registos: Registo[]
 }
 
 /** Item completo, com os valores por defeito da base de dados. */
@@ -214,6 +232,16 @@ export function gerarDemo(hoje: DataLocal): DadosDemo {
       para_calendario: true,
       etiquetas: ['bebe'],
     }),
+    itemDemo('consulta-mes', 'Consulta do primeiro mês', {
+      tipo: 'agendamento',
+      quem: 'rita',
+      proxima_data: em(44 + 24),
+      hora: '09:30:00',
+      duracao_min: 45,
+      para_calendario: true,
+      local: 'Centro de saúde',
+      etiquetas: ['bebe'],
+    }),
   ]
 
   let n = 0
@@ -289,5 +317,107 @@ export function gerarDemo(hoje: DataLocal): DadosDemo {
     compra('tomates', 'Tomates', 'legumes', { quantidade: '1 kg' }),
   ]
 
-  return { itens, conclusoes, subpassos, nfc, compras }
+  const receita = (
+    id: string,
+    titulo: string,
+    fonte: string,
+    etiquetas: string[],
+    ingredientes: string[],
+    opinioes: Receita['opinioes'],
+    link: string | null = null,
+  ): Receita => ({
+    id,
+    titulo,
+    fonte,
+    etiquetas,
+    ingredientes,
+    opinioes,
+    link,
+    notas: null,
+    foto_path: null,
+    criado_em: t,
+  })
+  const receitas: Receita[] = [
+    receita(
+      'caril',
+      'Caril de grão com espinafres',
+      'site',
+      ['vegetariano'],
+      ['Grão-de-bico cozido', 'Espinafres', 'Leite de coco', 'Caril em pó'],
+      { rita: 'repetir', nuno: 'talvez' },
+      'https://exemplo.invalid/caril',
+    ),
+    receita(
+      'bacalhau',
+      'Bacalhau à Brás',
+      'livro da avó',
+      ['peixe'],
+      ['Bacalhau desfiado', 'Batata palha', 'Ovos', 'Cebola', 'Azeitonas'],
+      { nuno: 'repetir', rita: 'repetir' },
+    ),
+    receita(
+      'risotto',
+      'Risotto de cogumelos',
+      'Instagram',
+      ['vegetariano'],
+      ['Arroz arbóreo', 'Cogumelos', 'Parmesão', 'Caldo de legumes'],
+      {},
+    ),
+    receita(
+      'shakshuka',
+      'Shakshuka',
+      'site',
+      ['ovos'],
+      ['Ovos', 'Tomate pelado', 'Pimento', 'Cominhos'],
+      {},
+    ),
+  ]
+
+  const atividade = (id: string, faixa: Atividade['faixa'], texto: string, ordem: number) => ({
+    id,
+    faixa,
+    texto,
+    ordem,
+    experimentada_em: null,
+  })
+  const atividades: Atividade[] = [
+    atividade('a1', '0-3', 'Tempo de barriga para baixo', 1),
+    atividade('a2', '0-3', 'Ler em voz alta todos os dias', 2),
+    atividade('a3', '0-3', 'Primeiro passeio ao ar livre', 3),
+    atividade('a4', '0-3', 'Mostrar imagens a preto e branco', 4),
+    atividade('a5', '0-3', 'Primeiro banho juntos', 5),
+    atividade('a6', '0-3', 'Cantar a mesma canção ao deitar', 6),
+    atividade('a7', '3-6', 'Brincar ao espelho', 1),
+    atividade('a8', '3-6', 'Agarrar um brinquedo de pano', 2),
+    atividade('a9', '6-9', 'Esconde-esconde com uma fralda', 1),
+    atividade('a10', '9-12', 'Empilhar copos', 1),
+  ]
+
+  const vacinas: Vacina[] = [
+    { id: 'v1', nome: 'Vacina do nascimento', idade: 'ao nascer', feita_em: null, ordem: 1 },
+    { id: 'v2', nome: 'Vacinas dos 2 meses', idade: '2 meses', feita_em: null, ordem: 2 },
+    { id: 'v3', nome: 'Vacinas dos 4 meses', idade: '4 meses', feita_em: null, ordem: 3 },
+  ]
+
+  // Modo noite: horas reais (o cronómetro corre a sério), a contar de agora.
+  const ha = (min: number) => new Date(Date.now() - min * 60_000).toISOString()
+  const registos: Registo[] = [
+    { id: 'r1', tipo: 'mamada', inicio: ha(190), fim: ha(170), nota: null },
+    { id: 'r2', tipo: 'fralda', inicio: ha(165), fim: ha(165), nota: null },
+    { id: 'r3', tipo: 'sono', inicio: ha(160), fim: ha(40), nota: null },
+  ]
+
+  return {
+    itens,
+    conclusoes,
+    subpassos,
+    nfc,
+    compras,
+    receitas,
+    nascimento: em(44),
+    atividades,
+    marcos: [],
+    vacinas,
+    registos,
+  }
 }

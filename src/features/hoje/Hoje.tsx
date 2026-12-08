@@ -21,6 +21,7 @@ import { useIrPara } from '@/app/navegacao'
 import { useFolhas } from '@/app/folhas'
 import { useFiltroTipo } from '@/features/tarefas/filtros'
 import { CartaoTarefa } from './CartaoTarefa'
+import { FaixaBebe } from './FaixaBebe'
 import {
   agendadosDaSemana,
   avatarDe,
@@ -68,6 +69,8 @@ export function Hoje() {
           </Button>
         </div>
       )}
+
+      <FaixaBebe />
 
       <Seccao titulo="Para hoje">
         {d.aCarregar ? (

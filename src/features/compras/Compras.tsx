@@ -12,12 +12,23 @@ const normal = (s: string) =>
 
 /** Compras partilhadas, em tempo real e sem rede (secção 7.2). */
 export function Compras() {
-  const { compras } = useDados()
+  const { compras, receitas } = useDados()
   const [nome, setNome] = useState('')
   const [quantidade, setQuantidade] = useState('')
   const [seccao, setSeccao] = useState<SeccaoCompra>('outros')
 
   const naLista = compras.itens.filter((c) => c.na_lista)
+  // Ingredientes de receitas ficam na secção "Receitas · nome" (secção 7.2).
+  const nomeReceita = new Map(receitas.lista.map((r) => [r.id, r.titulo]))
+  const daReceita = (c: CompraItem) =>
+    c.origem_receita_id ? nomeReceita.get(c.origem_receita_id) : undefined
+  const grupoReceitas = [
+    ...new Set(naLista.flatMap((c) => (daReceita(c) ? [c.origem_receita_id!] : []))),
+  ]
+    .map((id) => ({ id, titulo: nomeReceita.get(id)! }))
+    .sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt'))
+  const ordenar = (a: CompraItem, b: CompraItem) =>
+    Number(a.riscado) - Number(b.riscado) || a.nome.localeCompare(b.nome, 'pt')
   const despensa = compras.itens
     .filter((c) => c.frequente && !c.na_lista)
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt'))
@@ -121,11 +132,7 @@ export function Compras() {
       )}
 
       {SECCOES.map((s) => {
-        const daSeccao = naLista
-          .filter((c) => c.seccao === s.valor)
-          .sort(
-            (a, b) => Number(a.riscado) - Number(b.riscado) || a.nome.localeCompare(b.nome, 'pt'),
-          )
+        const daSeccao = naLista.filter((c) => c.seccao === s.valor && !daReceita(c)).sort(ordenar)
         if (!daSeccao.length) return null
         return (
           <Seccao key={s.valor} titulo={s.rotulo}>
@@ -137,6 +144,19 @@ export function Compras() {
           </Seccao>
         )
       })}
+
+      {grupoReceitas.map((r) => (
+        <Seccao key={r.id} titulo={`Receitas · ${r.titulo}`}>
+          <ul className="rounded-cartao border-line bg-surf divide-line divide-y overflow-hidden border">
+            {naLista
+              .filter((c) => c.origem_receita_id === r.id)
+              .sort(ordenar)
+              .map((c) => (
+                <LinhaCompra key={c.id} c={c} />
+              ))}
+          </ul>
+        </Seccao>
+      ))}
 
       {riscados > 0 && (
         <Button variant="contorno" className="mt-4 w-full" onClick={compras.limparRiscados}>

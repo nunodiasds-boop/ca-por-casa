@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Folha } from '@/components/Folha'
+import { CampoFoto } from '@/components/Foto'
 import { Button } from '@/components/ui/button'
 import { useAvisos } from '@/components/avisos'
 import { useDados } from '@/core/dados/contexto'
@@ -17,6 +18,7 @@ import {
   deCampos,
   JANELAS,
   paraCampos,
+  ETIQUETA_BEBE,
   resumo,
   validar,
   type Formulario,
@@ -289,6 +291,15 @@ export function FormularioTarefa({
                 className={entrada}
               />
             </Campo>
+            <div>
+              <p className={legenda}>Fotografia da fatura</p>
+              <CampoFoto
+                modulo="contas"
+                caminho={f.foto_fatura_path}
+                aoMudar={(foto_fatura_path) => mudar({ foto_fatura_path })}
+                alt={`Fatura de ${f.titulo || 'conta'}`}
+              />
+            </div>
             <Interruptor
               rotulo="Débito direto"
               ativo={f.debito_direto}
@@ -297,6 +308,20 @@ export function FormularioTarefa({
           </fieldset>
         )}
 
+        {agendamento && (
+          <Interruptor
+            rotulo="Consulta do bebé"
+            descricao="Aparece em Bebé › Saúde"
+            ativo={f.etiquetas.includes(ETIQUETA_BEBE)}
+            aoMudar={(bebe) =>
+              mudar({
+                etiquetas: bebe
+                  ? [...f.etiquetas, ETIQUETA_BEBE]
+                  : f.etiquetas.filter((e) => e !== ETIQUETA_BEBE),
+              })
+            }
+          />
+        )}
         {!agendamento && (
           <Interruptor
             rotulo="Essencial (não entra em pausa no Modo bebé)"
@@ -335,9 +360,9 @@ export function FormularioTarefa({
 }
 
 export const entrada = 'min-h-toque border-line bg-surf w-full rounded-xl border px-3 text-[16px]'
-const legenda = 'text-muted mb-2 text-[13px] font-bold tracking-wide uppercase'
+export const legenda = 'text-muted mb-2 text-[13px] font-bold tracking-wide uppercase'
 
-function Campo({
+export function Campo({
   rotulo,
   id,
   ajuda,

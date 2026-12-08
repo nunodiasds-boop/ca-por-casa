@@ -16,7 +16,7 @@ export function Avisos() {
     <div
       role="status"
       aria-live="polite"
-      className="bg-ink text-bg fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+140px)] z-40 mx-auto flex max-w-md items-center gap-3 rounded-2xl p-2 pl-4 shadow-lg"
+      className="bg-ink text-bg fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+140px)] z-[60] mx-auto flex max-w-md items-center gap-3 rounded-2xl p-2 pl-4 shadow-lg"
     >
       <p className="min-h-toque flex flex-1 items-center text-sm font-semibold">{aviso.texto}</p>
       {aviso.acao && (

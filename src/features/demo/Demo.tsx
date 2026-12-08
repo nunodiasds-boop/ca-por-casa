@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
-import { CalendarPlus, ChevronLeft, RotateCcw, UserRound, Wifi, WifiOff } from 'lucide-react'
+import { Baby, CalendarPlus, ChevronLeft, RotateCcw, UserRound, Wifi, WifiOff } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAvisos } from '@/components/avisos'
 import { Pagina } from '@/components/Pagina'
@@ -12,6 +13,8 @@ import { Hoje } from '@/features/hoje/Hoje'
 import { Tarefas } from '@/features/tarefas/Tarefas'
 import { Compras } from '@/features/compras/Compras'
 import { Agenda } from '@/features/agenda/Agenda'
+import { Receitas } from '@/features/receitas/Receitas'
+import { Bebe, type Separador } from '@/features/bebe/Bebe'
 import { cn } from '@/lib/utils'
 import { Cenarios } from './Cenarios'
 import { FonteDemo } from './FonteDemo'
@@ -22,6 +25,8 @@ const ECRAS: { valor: EcraDemo; rotulo: string }[] = [
   { valor: 'tarefas', rotulo: 'Tarefas' },
   { valor: 'compras', rotulo: 'Compras' },
   { valor: 'agenda', rotulo: 'Agenda' },
+  { valor: 'receitas', rotulo: 'Receitas' },
+  { valor: 'bebe', rotulo: 'Bebé' },
   { valor: 'motor', rotulo: 'Motor' },
 ]
 
@@ -32,20 +37,28 @@ const ECRAS: { valor: EcraDemo; rotulo: string }[] = [
 export function Demo() {
   const ecra = useDemo((s) => s.ecra)
   const definirEcra = useDemo((s) => s.definirEcra)
+  const [separador, setSeparador] = useState<Separador>('experimentar')
   return (
     <FonteDemo>
-      <ContextoNavegacao.Provider value={(d: Destino) => definirEcra(d)}>
+      <ContextoNavegacao.Provider
+        value={(d: Destino, sep?: string) => {
+          if (d === 'bebe') setSeparador((sep as Separador | undefined) ?? 'experimentar')
+          definirEcra(d)
+        }}
+      >
         <BarraDemo />
         {ecra === 'hoje' && <Hoje />}
         {ecra === 'tarefas' && <Tarefas />}
         {ecra === 'compras' && <Compras />}
         {ecra === 'agenda' && <Agenda />}
+        {ecra === 'receitas' && <Receitas voltar={null} />}
+        {ecra === 'bebe' && <Bebe key={separador} voltar={null} separadorInicial={separador} />}
         {ecra === 'motor' && (
           <Pagina titulo="Motor de datas">
             <Cenarios />
           </Pagina>
         )}
-        {ecra !== 'motor' && <BotaoAdicionar />}
+        {['hoje', 'tarefas', 'compras', 'agenda'].includes(ecra) && <BotaoAdicionar />}
         <Folhas />
       </ContextoNavegacao.Provider>
     </FonteDemo>
@@ -75,7 +88,7 @@ function BarraDemo() {
         <div
           role="tablist"
           aria-label="Ecrã"
-          className="bg-bg mt-2 grid grid-cols-5 rounded-full p-1"
+          className="bg-bg mt-2 grid grid-cols-4 gap-y-1 rounded-[22px] p-1"
         >
           {ECRAS.map((e) => (
             <button
@@ -152,6 +165,7 @@ function BarraDemo() {
             size="sm"
             variant="suave"
             onClick={() => {
+              if (s.ecra === 'bebe') return mostrar(s.simularRitaNoite())
               s.simularRita()
               const m = useDemo.getState().simulado
               if (m) mostrar(m)
@@ -161,6 +175,22 @@ function BarraDemo() {
             <UserRound aria-hidden />
             Simular a Rita
           </Button>
+          {(s.ecra === 'bebe' || s.ecra === 'hoje') && (
+            <Button
+              size="sm"
+              variant="contorno"
+              onClick={() => {
+                const nasc = dataLocal(s.nascimento)
+                if (hoje < nasc) s.definirAgora(somarDias(nasc, 21), s.hora)
+                else s.definirAgora(somarDias(nasc, -10), s.hora)
+              }}
+            >
+              <Baby aria-hidden />
+              {hoje < dataLocal(s.nascimento)
+                ? 'Ir para 3 semanas depois de nascer'
+                : 'Voltar a antes de nascer'}
+            </Button>
+          )}
           {s.ecra === 'agenda' ? (
             <Button size="sm" variant="contorno" onClick={() => mostrar(s.simularEventoCasa())}>
               <CalendarPlus aria-hidden />

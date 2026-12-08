@@ -1,9 +1,41 @@
 import { useMemo, type ReactNode } from 'react'
 import { ContextoDados } from '@/core/dados/contexto'
 import type { Compras, Dados } from '@/core/dados/tipos'
-import { opsAdicionar, opsLimparRiscados, type Operacao } from '@/core/offline/compras'
+import {
+  opsAdicionar,
+  opsIngredientes,
+  opsLimparRiscados,
+  opsTirarIngredientes,
+  type Operacao,
+} from '@/core/offline/compras'
 import { usePessoas } from '@/core/pessoas/pessoas'
 import { agoraDe, novoId, useDemo } from './store'
+import { caminhoMiniatura, prepararFoto } from '@/core/fotos/fotos'
+import type { Bebe, Fotos, Receitas } from '@/core/dados/tipos'
+
+/** Fotografias da demonstração: reduzidas a sério, mas só em memória (somem ao recarregar). */
+const fotosDemo = new Map<string, string>()
+const FOTOS: Fotos = {
+  enviar: async (modulo, ficheiro) => {
+    const { grande, miniatura } = await prepararFoto(ficheiro)
+    const caminho = `demo/${modulo}/${novoId()}.webp`
+    fotosDemo.set(caminho, URL.createObjectURL(grande))
+    fotosDemo.set(caminhoMiniatura(caminho), URL.createObjectURL(miniatura))
+    return caminho
+  },
+  url: async (caminho, miniatura) => {
+    const u = fotosDemo.get(miniatura ? caminhoMiniatura(caminho) : caminho)
+    if (!u) throw new Error('Fotografia da demonstração já não existe')
+    return u
+  },
+  apagar: async (caminho) => {
+    for (const c of [caminho, caminhoMiniatura(caminho)]) {
+      const u = fotosDemo.get(c)
+      if (u) URL.revokeObjectURL(u)
+      fotosDemo.delete(c)
+    }
+  },
+}
 
 const NOMES = { nuno: 'Nuno', rita: 'Rita' }
 
@@ -47,6 +79,121 @@ export function FonteDemo({ children }: { children: ReactNode }) {
             : [{ tipo: 'apagar', id }],
         )
       },
+      juntarIngredientes: (receitaId, ingredientes) =>
+        op(
+          opsIngredientes(st().compras, receitaId, ingredientes, novoId, new Date().toISOString()),
+        ),
+      tirarIngredientes: (receitaId) => op(opsTirarIngredientes(st().compras, receitaId)),
+    }
+    type Estado = ReturnType<typeof useDemo.getState>
+    const mudar = (p: Partial<Estado> | ((x: Estado) => Partial<Estado>)) => {
+      useDemo.setState(p)
+    }
+    const receitas: Receitas = {
+      lista: s.receitas,
+      aCarregar: false,
+      guardar: async (campos, id) => {
+        const novo = id ?? novoId()
+        mudar((x) => ({
+          receitas: id
+            ? x.receitas.map((r) => (r.id === id ? { ...r, ...campos } : r))
+            : [
+                ...x.receitas,
+                { ...campos, id: novo, opinioes: {}, criado_em: new Date().toISOString() },
+              ],
+        }))
+        return novo
+      },
+      apagar: async (id) => {
+        const foto = st().receitas.find((r) => r.id === id)?.foto_path
+        if (foto) await FOTOS.apagar(foto)
+        mudar((x) => ({
+          receitas: x.receitas.filter((r) => r.id !== id),
+          compras: x.compras.map((c) =>
+            c.origem_receita_id === id ? { ...c, origem_receita_id: null } : c,
+          ),
+        }))
+      },
+      opinar: async (receitaId, valor) =>
+        mudar((x) => ({
+          receitas: x.receitas.map((r) => {
+            if (r.id !== receitaId) return r
+            const opinioes = { ...r.opinioes }
+            if (valor) opinioes[quem] = valor
+            else delete opinioes[quem]
+            return { ...r, opinioes }
+          }),
+        })),
+    }
+    const agoraIso = () => new Date().toISOString()
+    const bebe: Bebe = {
+      nascimento: s.nascimento,
+      nascido: s.nascido,
+      atividades: s.atividades,
+      marcos: s.marcos,
+      vacinas: s.vacinas,
+      registos: s.registos,
+      aCarregar: false,
+      experimentar: async (id, data) =>
+        mudar((x) => ({
+          atividades: x.atividades.map((a) => (a.id === id ? { ...a, experimentada_em: data } : a)),
+        })),
+      adicionarAtividade: async (faixa, texto) =>
+        mudar((x) => ({
+          atividades: [
+            ...x.atividades,
+            {
+              id: novoId(),
+              faixa,
+              texto,
+              experimentada_em: null,
+              ordem: x.atividades.filter((a) => a.faixa === faixa).length + 1,
+            },
+          ],
+        })),
+      apagarAtividade: async (id) =>
+        mudar((x) => ({ atividades: x.atividades.filter((a) => a.id !== id) })),
+      guardarMarco: async (campos, id) =>
+        mudar((x) => ({
+          marcos: id
+            ? x.marcos.map((m) => (m.id === id ? { ...m, ...campos } : m))
+            : [...x.marcos, { ...campos, id: novoId() }],
+        })),
+      apagarMarco: async (id) => {
+        const foto = st().marcos.find((m) => m.id === id)?.foto_path
+        if (foto) await FOTOS.apagar(foto)
+        mudar((x) => ({ marcos: x.marcos.filter((m) => m.id !== id) }))
+      },
+      definirNascimento: async (data) => mudar({ nascimento: data, nascido: true }),
+      adicionarVacina: async (nome, idade) =>
+        mudar((x) => ({
+          vacinas: [
+            ...x.vacinas,
+            { id: novoId(), nome, idade, feita_em: null, ordem: x.vacinas.length + 1 },
+          ],
+        })),
+      marcarVacina: async (id, data) =>
+        mudar((x) => ({
+          vacinas: x.vacinas.map((v) => (v.id === id ? { ...v, feita_em: data } : v)),
+        })),
+      apagarVacina: async (id) => mudar((x) => ({ vacinas: x.vacinas.filter((v) => v.id !== id) })),
+      comecar: async (tipo) =>
+        mudar((x) => {
+          if (tipo !== 'fralda' && x.registos.some((r) => r.tipo === tipo && !r.fim)) return {}
+          const inicio = agoraIso()
+          return {
+            registos: [
+              { id: novoId(), tipo, inicio, fim: tipo === 'fralda' ? inicio : null, nota: null },
+              ...x.registos,
+            ],
+          }
+        }),
+      parar: async (id) =>
+        mudar((x) => ({
+          registos: x.registos.map((r) => (r.id === id && !r.fim ? { ...r, fim: agoraIso() } : r)),
+        })),
+      apagarRegisto: async (id) =>
+        mudar((x) => ({ registos: x.registos.filter((r) => r.id !== id) })),
     }
     return {
       eu: quem,
@@ -76,6 +223,9 @@ export function FonteDemo({ children }: { children: ReactNode }) {
         definirInterruptor: async (chave, ligado) => st().definirInterruptor(chave, ligado),
         sincronizar: async () => undefined,
       },
+      receitas,
+      bebe,
+      fotos: FOTOS,
     }
   }, [
     s.ligacoes,
@@ -88,6 +238,13 @@ export function FonteDemo({ children }: { children: ReactNode }) {
     s.pausa,
     s.subpassos,
     s.nfc,
+    s.receitas,
+    s.nascimento,
+    s.nascido,
+    s.atividades,
+    s.marcos,
+    s.vacinas,
+    s.registos,
     hoje,
     hora,
     quem,

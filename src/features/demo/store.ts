@@ -18,6 +18,11 @@ import {
 import { aplicar, opsAdicionar, type Operacao } from '@/core/offline/compras'
 import { INTERRUPTORES_POR_DEFEITO, type Interruptores } from '@/core/calendario/regras'
 import type {
+  Atividade,
+  Marco,
+  Receita,
+  Registo,
+  Vacina,
   CamposItem,
   LigacaoGoogle,
   CompraItem,
@@ -29,7 +34,7 @@ import type {
 } from '@/core/dados/tipos'
 import { gerarDemo, itemDemo } from './dados'
 
-export type EcraDemo = 'hoje' | 'tarefas' | 'compras' | 'agenda' | 'motor'
+export type EcraDemo = 'hoje' | 'tarefas' | 'compras' | 'agenda' | 'receitas' | 'bebe' | 'motor'
 
 interface EstadoDemo {
   itens: Item[]
@@ -38,6 +43,14 @@ interface EstadoDemo {
   nfc: NfcTag[]
   compras: CompraItem[]
   pausa: Pausa | null
+  receitas: Receita[]
+  /** Bebé: data prevista de nascimento (fictícia) e se já nasceu. */
+  nascimento: string
+  nascido: boolean
+  atividades: Atividade[]
+  marcos: Marco[]
+  vacinas: Vacina[]
+  registos: Registo[]
   /** Calendários fictícios (nada vai para a Google). */
   ligacoes: LigacaoGoogle[]
   interruptores: Interruptores
@@ -70,6 +83,8 @@ interface EstadoDemo {
   /** Um evento criado no «Casa» pelo iPhone chega à Agenda como agendamento de "Ambos". */
   simularEventoCasa: () => string
   esquecerSimulado: () => void
+  /** Bebé: a Rita começa uma mamada no outro telemóvel. */
+  simularRitaNoite: () => string
   repor: () => void
 }
 
@@ -139,6 +154,7 @@ function inicial() {
     ...dados,
     ...correrDebitos(dados.itens, dados.conclusoes, instanteEmLisboa(hoje, hora)),
     pausa: null,
+    nascido: false,
     ligacoes: LIGACOES_INICIAIS,
     interruptores: INTERRUPTORES_POR_DEFEITO,
     semRede: false,
@@ -307,8 +323,26 @@ export const useDemo = create<EstadoDemo>()(
         return `«${titulo}» foi criado no «Casa» pelo iPhone e chegou à Agenda.`
       },
       esquecerSimulado: () => set({ simulado: null }),
+      simularRitaNoite: () => {
+        const s = get()
+        if (s.registos.some((r) => r.tipo === 'mamada' && !r.fim))
+          return 'Já há uma mamada a contar.'
+        set({
+          registos: [
+            {
+              id: novoId(),
+              tipo: 'mamada',
+              inicio: new Date().toISOString(),
+              fim: null,
+              nota: null,
+            },
+            ...s.registos,
+          ],
+        })
+        return 'A Rita começou uma mamada no telemóvel dela.'
+      },
       repor: () => set(inicial()),
     }),
-    { name: 'cpc-demo', version: 3, migrate: () => ({ ...inicial(), ecra: 'hoje' }) as never },
+    { name: 'cpc-demo', version: 4, migrate: () => ({ ...inicial(), ecra: 'hoje' }) as never },
   ),
 )

@@ -6,7 +6,20 @@ import { IDS_TEMA } from '../src/core/tema/temas'
  * Revisão de acessibilidade (secções 1 e 12): contraste ≥ 4,5:1 (axe, WCAG AA) e
  * alvos de toque ≥ 44 px, nos 8 temas, nos ecrãs principais.
  */
-const ECRAS = ['/', '/tarefas', '/compras', '/agenda', '/mais', '/receitas', '/bebe', '/definicoes']
+const ECRAS = [
+  '/',
+  '/tarefas',
+  '/compras',
+  '/agenda',
+  '/mais',
+  '/receitas',
+  '/bebe',
+  '/ferias',
+  '/guardados',
+  '/casa',
+  '/nos',
+  '/definicoes',
+]
 
 /** Elementos tocáveis com menos de 44 px de altura ou de largura. */
 async function verificar(page: Page) {

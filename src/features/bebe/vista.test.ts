@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { dataLocal } from '@/core/recorrencia'
-import { itemDemo } from '@/features/demo/dados'
+import { itemTeste } from '@/test/item'
 import type { Atividade, Marco } from '@/core/dados/tipos'
 import {
   avisosBebe,
@@ -54,14 +54,14 @@ describe('faixa do bebé na página Hoje', () => {
     { id: 'b', faixa: '0-3', texto: 'Banho', experimentada_em: '2027-01-25', ordem: 2 },
     { id: 'c', faixa: '3-6', texto: 'Espelho', experimentada_em: null, ordem: 1 },
   ]
-  const consulta = itemDemo('c1', 'Consulta dos 15 dias', {
+  const consulta = itemTeste('c1', 'Consulta dos 15 dias', {
     tipo: 'agendamento',
     quem: 'rita',
     proxima_data: '2027-02-04',
     hora: '10:30:00',
     etiquetas: ['bebe'],
   })
-  const outra = itemDemo('c2', 'Dentista', {
+  const outra = itemTeste('c2', 'Dentista', {
     tipo: 'agendamento',
     quem: 'nuno',
     proxima_data: '2027-02-03',

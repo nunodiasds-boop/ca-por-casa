@@ -1,26 +1,26 @@
 import { describe, expect, it } from 'vitest'
 import { INTERRUPTORES_POR_DEFEITO } from '@/core/calendario/regras'
 import { dataLocal } from '@/core/recorrencia'
-import { itemDemo } from '@/features/demo/dados'
+import { itemTeste } from '@/test/item'
 import { nomeDoDia, semanaDaAgenda, textoSemana } from './vista'
 
 const segunda = dataLocal('2026-12-07')
 const itens = [
-  itemDemo('a', 'Dentista', {
+  itemTeste('a', 'Dentista', {
     tipo: 'agendamento',
     quem: 'nuno',
     proxima_data: '2026-12-10',
     hora: '15:00:00',
     para_calendario: true,
   }),
-  itemDemo('b', 'Consulta obstetrícia', {
+  itemTeste('b', 'Consulta obstetrícia', {
     tipo: 'agendamento',
     quem: 'ambos',
     proxima_data: '2026-12-10',
     hora: '10:30:00',
     para_calendario: true,
   }),
-  itemDemo('c', 'Pagar água', {
+  itemTeste('c', 'Pagar água', {
     tipo: 'conta',
     quem: 'rita',
     periodicidade: 'mensal',
@@ -29,14 +29,14 @@ const itens = [
     adiado_para: '2026-12-08',
     para_calendario: true,
   }),
-  itemDemo('d', 'Trocar lençóis', {
+  itemTeste('d', 'Trocar lençóis', {
     tipo: 'tarefa',
     periodicidade: 'semanal',
     rrule: 'FREQ=WEEKLY',
     modo: 'depois_feita',
     proxima_data: '2026-12-09',
   }),
-  itemDemo('e', 'Purgar radiadores', {
+  itemTeste('e', 'Purgar radiadores', {
     tipo: 'tarefa',
     quem: 'nuno',
     periodicidade: 'semestral',
@@ -44,7 +44,7 @@ const itens = [
     proxima_data: '2026-12-13',
     para_calendario: false,
   }),
-  itemDemo('f', 'Próxima semana', {
+  itemTeste('f', 'Próxima semana', {
     tipo: 'agendamento',
     proxima_data: '2026-12-14',
     hora: '09:00:00',

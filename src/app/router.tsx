@@ -13,7 +13,6 @@ import { Guardados } from '@/features/guardados/Guardados'
 import { Casa } from '@/features/casa/Casa'
 import { Nos } from '@/features/nos/Nos'
 import { Definicoes } from '@/features/definicoes/Definicoes'
-import { Demo } from '@/features/demo/Demo'
 import { Partilhar } from '@/features/partilhar/Partilhar'
 import { TratarAutocolante } from '@/features/nfc/TratarAutocolante'
 
@@ -37,8 +36,6 @@ export const router = createBrowserRouter([
       // Partilha do telemóvel (Web Share Target, ver vite.config.ts) e autocolantes NFC (forma B).
       { path: 'partilhar', element: <Partilhar /> },
       { path: 't/:slug', element: <TratarAutocolante /> },
-      // Demonstração com dados fictícios durante o sprint; sai no Dia 7.
-      { path: 'demo', element: <Demo /> },
       { path: '*', element: <Hoje /> },
     ],
   },

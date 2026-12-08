@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { dataLocal as dl } from '@/core/recorrencia'
 import { interpretar } from '@/core/parser/parser'
-import { itemDemo } from '@/features/demo/dados'
+import { itemTeste } from '@/test/item'
 import { deCampos, paraCampos, resumo, validar } from './formulario'
 
 const hoje = dl('2026-12-07')
@@ -63,7 +63,7 @@ describe('formulário Nova tarefa', () => {
   })
 
   it('ao editar sem mexer na periodicidade, mantém a regra original (ex.: abril e outubro)', () => {
-    const original = itemDemo('r', 'Purgar radiadores', {
+    const original = itemTeste('r', 'Purgar radiadores', {
       periodicidade: 'semestral',
       rrule: 'FREQ=YEARLY;BYMONTH=4,10;BYMONTHDAY=1',
       proxima_data: '2027-04-01',
